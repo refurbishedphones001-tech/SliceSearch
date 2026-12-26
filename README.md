@@ -35,3 +35,10 @@ The hosted demo uses in-browser keyword overlap and a separate tokenizer impleme
 
 ## Browser demo
 Run python -m http.server 8080 --bind 127.0.0.1 --directory demo and open http://127.0.0.1:8080. GitHub Actions runs the eight retrieval tests and a JavaScript syntax check on pushes and pull requests.
+
+## Live web search
+Select Live web · Exa in the browser and enter a query. Only a submitted web query is sent directly to Exa's hosted MCP search service. Public search has rate limits. Avoid sensitive queries. Wikipedia remains an independent option. The Python /web route still serves the Wikipedia integration. Browser web results are kept separate from the local SQLite index.
+
+The app requests five results. Expand a title to read its excerpt or visit the source. The starred source supplied the top passage. Ranking uses query overlap, source position and passage length. The result may be incomplete or incorrect. Quote checking is limited to the selected excerpt.
+
+The web baseline counts compact JSON for the retrieved titles, URLs and excerpts (up to 18,000 characters per source). The output counts a single compact JSON citation with URL, section and passage using cl100k_base. Savings describe the agent context reduction if only that citation is passed on. They exclude provider work, discovery, HTTP overhead and full-page sizes. History stays in this browser. Failed searches do not contribute to savings.

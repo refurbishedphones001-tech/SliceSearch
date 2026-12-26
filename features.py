@@ -59,3 +59,9 @@ def setup(api,dbpath,index,page,open_slice,tokens):
         result=open_slice(key,sid)
         _,title,_,_,total=page(key)
         return dict(**result,slice_id=sid,title=title,total=total,count=tokens(json.dumps(result,ensure_ascii=False,separators=(',',':'))),excerpt=tokens(result['passage']),similarity=float(scores[i]))
+    @api.get('/token.js')
+    def tokenizer_script():
+        from fastapi.responses import FileResponse
+        from pathlib import Path
+        return FileResponse(Path(__file__).parent/'demo'/'token.js',media_type='text/javascript')
+
