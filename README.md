@@ -77,3 +77,25 @@ The old and new passages matched 59 and 96 expected patterns respectively. A sin
 On the unseen run, 94 answers were supported, 97 searches saved at least 70%, and 91 met both. One excerpt (21) had no full page and no savings credit. The average reduction over 99 measured pages was 89.76%. Columns prefixed unseen_ preserve this run. After review we added sentence selection for over-budget passages and replayed the same data. Only rows 6 and 74 changed. All 99 measured pages reached 70%, including 13 below 500 tokens. Mean savings reached 90.15%, with 93 of 100 meeting both goals. This replay is not another blind trial. Very short pages can still exceed budget. The response includes its URL. Search, page downloads and ranking costs are excluded.
 
 To erase local history, select Clear history and then Delete all. Cancel keeps the entries. Previously started searches cannot restore erased records in that tab.
+
+## Direct deployment test and attachments – December 26, 2026
+
+The direct test is the best available indicator of production performance. SliceSearch-Direct.csv records 100 additional English questions with predefined answer keys across practical technology, travel, cooking, units, sports and science. They are author-created questions, not customer logs or an independently sampled distribution. The question file SHA256 was 0c0c6c6fe9e9ca8fd9c39d6fbdd10849a1c06c916e91265ed944d56ed13ca79f. Exact questions were checked against the three previous live sets. Topics overlap.
+
+The test opened the public deployment in Chromium, disabled live suggestions and submitted all 100 via the search form in three tabs before the animation update. No alternate search service, offline replay or retries by the test harness. The app's own retries and Wikipedia fallback remained enabled. At least one HTTP 429 occurred during 93 searches, including some that still obtained valid results. A single AI reviewer checked the returned passages in context for support of the expected answer. Equivalent units, spellings and formulas count. An unrelated mention, ambiguous URL or unsupported guess fails. This measures evidence retrieval, not generated responses.
+
+| Provider | Searches | Supported | ≥70% reported savings | Both |
+|---|---:|---:|---:|---:|
+| Exa | 70 | 57 | 65 | 52 |
+| Wikipedia fallback | 30 | 7 | 30 | 7 |
+| Combined | 100 | 64 | 95 | 59 |
+
+The average across 99 measured responses was 85.67%. Search 23 was unmeasured. Searches 33, 46, 47 and 64 fell below 70%. All four had fewer than 110 reported source tokens. Among 24 measured sources under 500 tokens, 20 cleared the threshold. The app uses the text supplied by each provider. Several appeared incomplete, especially rows 82 and 88. These are dashboard measurements, not independent confirmation of full original pages. Discovery and processing costs are excluded. The two numeric targets did not hold in this run. Passage hashes are included instead of republishing scraped pages.
+
+## Using the updated search box
+
+Attach files opens the native picker. Drag files onto the page or paste an image. Attachments switch to local search. Up to eight files can be open in one tab. Text, Markdown, JSON, CSV, LOG, SRT, VTT, DOCX and text PDFs up to 20 MB each can be searched, with a limit of 300,000 characters and 200 PDF pages. Tables, complex layouts and scanned documents may require manual notes. PDF.js 4.10.38 and fflate 0.8.2 are bundled with licenses in both HTML files.
+
+Images, audio and videos up to 100 MB each use browser-native previews when supported. Add descriptions, transcripts or subtitle files to search media. No automatic OCR, video analysis or speech recognition. Attachments are local to this tab and are not saved to search history. Remove all or reload to clear them. Switching back to a web mode sends typed queries to the selected web services.
+
+The active search stage and elapsed time appear while work is pending. Stop discards the result, though requests already sent may finish. Show full answer skips the word reveal. Reduced motion skips animations. The passage is retrieved before animation starts.
