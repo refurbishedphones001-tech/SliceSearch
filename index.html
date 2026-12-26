@@ -7,10 +7,10 @@ const rootTheme=document.documentElement;
 function paintTheme(t){rootTheme.dataset.theme=t;const btn=document.getElementById('switchTheme');if(btn){btn.innerHTML=(t==='dark'?'☀ &nbsp;Light mode':'☾ &nbsp;Dark mode');btn.setAttribute('aria-pressed',String(t==='dark'))}}
 function toggleTheme(){paintTheme(rootTheme.dataset.theme==='dark'?'light':'dark');try{localStorage.setItem('slice-theme',rootTheme.dataset.theme)}catch{}}
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
-function autoTheme(){let t;try{t=localStorage.getItem('slice-theme')}catch{}paintTheme(t||(systemTheme.matches?'dark':'light'))}
+function autoTheme(){let t;try{t=localStorage.getItem('slice-theme')}catch{}paintTheme(t||'dark')}
 autoTheme();systemTheme.addEventListener('change',autoTheme);window.addEventListener('storage',autoTheme);window.addEventListener('pageshow',autoTheme);document.addEventListener('DOMContentLoaded',autoTheme)
 </script><style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,900;1,900&family=IBM+Plex+Mono:wght@400;600&display=swap');
 :root{color-scheme:light;--bg:#f7f8f4;--ink:#1d2d28;--paper:white;--muted:#536759;--edge:#dce4da;--sage:#e9efdf;--accent:#496936;--green:#102d26;--lime:#d6f27a}
 :root[data-theme=dark]{color-scheme:dark;--bg:#101713;--ink:#e4ece6;--paper:#18221c;--muted:#afc1b3;--edge:#35483b;--sage:#202d24;--accent:#b8d18a}
 body{background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif}
@@ -40,11 +40,49 @@ hr{border-color:var(--edge)}blockquote{font-size:23px;border-color:#adca60}mark{
 #chips button:hover{background:var(--sage)}.options{margin-bottom:16px}pre{position:relative}footer{color:var(--muted)}
 @media(max-width:1050px){body{padding-left:0}nav{position:static;width:100%;flex-direction:row;align-items:center;padding:12px 4%;gap:4px;flex-wrap:wrap}nav label,nav p,nav .active{display:none}.brand{margin-right:auto}nav a,nav button{padding:8px}header{padding:10px 0}}
 @media(max-width:680px){.hero{padding:21px;margin:14px 0}.hero svg{display:none}.hero h1{font-size:30px}nav a,nav button{font-size:13px;padding:6px}nav svg:not(.brand svg){display:none}.brand{font-size:17px}.brand small{display:none}.brand svg{height:34px;width:34px}.brand{gap:6px}#chips button{font-size:12px;padding:6px 8px}header{font-size:12px}#switchTheme{padding:8px 12px}#mode,#src{width:100%}.options{gap:7px}article,aside{padding:18px}input{width:0}dialog input{width:100%}}
-</style><nav><div class=brand><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><div>SliceSearch<small>Passage explorer</small></div></div><label>WORKSPACE</label><a href="#q" class=active><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0 M15 15 21 21"/></svg>Search</a><button onclick="document.getElementById('modal').showModal()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V20M4 12H20"/></svg>Add text</button><a href="pitch.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4H22M4 4V17H20V4M12 17V22M8 22H16"/></svg>Pitch</a><a href="/docs"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6L2 12 8 18M16 6L22 12 16 18"/></svg>API docs</a><p><span>Check the evidence</span>Open the original text to see a highlighted passage, or check a quote against the source.</p></nav><header><span>Workspace &nbsp; / &nbsp; Search</span><button type=button id=switchTheme onclick="toggleTheme()">Dark mode</button></header><main><div class=hero><label>PASSAGE EXPLORER</label><h1>Find the passage.<br><em>Skip the full page.</em></h1><svg aria-hidden="true" viewBox="0 0 310 200" fill="none" stroke="#173a2b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="157" cy="103" r="89" fill="#c9deac" stroke="none"/><ellipse cx="156" cy="175" rx="120" ry="9" fill="#173a2b" opacity=".15" stroke="none"/>
-<g transform="rotate(-12 140 100)"><rect x="74" y="30" width="111" height="139" rx="10" fill="#669372"/></g>
-<g transform="rotate(7 155 100)"><rect x="94" y="23" width="120" height="146" rx="10" fill="#fffef4"/><path d="M110 45H151M110 57H192M110 71H180M110 115H191M110 129H170M110 143H146"/><rect x="107" y="82" width="96" height="21" fill="#d6f27a" stroke="none"/><path d="M111 92H194"/></g>
-<path d="M221 125L260 163" stroke-width="17"/><path d="M224 128L259 162" stroke="#d6f27a" stroke-width="9"/><circle cx="195" cy="101" r="42" fill="#fffef4" stroke-width="7"/><path stroke="#d6f27a" stroke-width="22" stroke-linecap="butt" d="M161 97L226 105"/><path d="M167 98L221 104M173 116L208 120M182 81L215 85"/><path fill="#d6f27a" d="M249 19Q250 36 266 37Q250 38 249 55Q247 38 232 37Q247 36 249 19ZM42 72Q43 82 53 83Q43 84 42 94Q41 84 31 83Q41 82 42 72Z"/></svg></div>
+
+:root{--bg:#f2f0eb;--paper:#fff;--ink:#141414;--edge:#c9c6c1;--muted:#595652;--accent:#ac3800;--lime:#ff701f;--green:#0a0a0a;--sage:#e8e4de}
+:root[data-theme=dark]{--bg:#0b0b0c;--paper:#161617;--ink:#f5f3ed;--edge:#38383b;--muted:#b6b4b0;--accent:#ff8037;--lime:#ff701f;--green:#080808;--sage:#242425}
+body{font-family:Arial,sans-serif}
+h1,.brand,strong,h2{font-family:'Barlow Condensed',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;font-weight:900}
+#switchTheme,button,input,select,textarea,dialog,form,article,aside,#chips button,nav a,nav button{border-radius:4px}
+#switchTheme,.tag,small,label,.hero label,header,nav a,nav button,#goal,summary,footer,.metric{font-family:'IBM Plex Mono',monospace}
+#switchTheme:hover,button:hover,select:hover,form:focus-within{border-color:var(--lime)}
+nav{background:#080808;border-right:1px solid #302f30}
+.brand{font-size:26px;font-style:italic;letter-spacing:-1px;color:white}.brand svg{color:black;border-radius:0;transform:skewX(-8deg)}
+.brand small,nav label,nav p{color:#aaa9a9;font-style:normal}
+nav a,nav button{color:#dedddd;font-size:13px}
+nav .active,nav a:hover,nav button:hover{color:#080808;background:var(--lime);font-weight:700}
+nav p{border:1px solid #343435;background:#161617;border-radius:2px}
+nav p span{color:#ff873f}
+.hero{background:#101011;border-radius:0;color:white;border:1px solid #333;clip-path:polygon(0 0,100% 0,100% calc(100% - 19px),calc(100% - 19px) 100%,0 100%);padding:25px 32px;isolation:isolate}
+.hero:before{content:'';position:absolute;inset:0;background:radial-gradient(#ffffff28 1px,transparent 1.3px) 0 0/7px 7px;mask-image:linear-gradient(105deg,transparent 25%,#000);z-index:-1}
+.hero label,.hero h1 em{color:var(--lime)}.hero h1 em{font:inherit;font-style:italic}
+.hero h1{font-size:clamp(36px,4.5vw,69px);line-height:.96;letter-spacing:-.03em;position:relative;z-index:1}
+.hero h1:after{content:attr(data-echo);position:absolute;inset:0;clip-path:polygon(0 14%,100% 14%,100% 18%,0 18%);transform:translateX(-4px);color:white}
+.hero svg{height:100%;top:0;right:0;width:35%}
+button.primary,[data-theme=dark] button.primary{background:var(--lime);color:#090909;font-weight:800}
+button.primary:hover{background:#ff924f}
+aside{background:#101011;color:white;border:1px solid #383838;border-top:4px solid var(--lime)}
+aside small,aside .tag{color:#cfcdcd}strong{font-size:54px;line-height:1.25}progress{accent-color:#ff701f}
+blockquote{border-color:var(--lime);font:600 22px/1.4 Arial,sans-serif}mark{color:black}
+small{font-size:12px}#chips button{border-radius:3px}#switchTheme{font-size:12px}
+#history{margin-top:26px;border-top:2px solid var(--ink);padding-top:12px;scroll-margin-top:15px}
+h2{font-size:32px;letter-spacing:-.02em;margin:0}#history button{font-size:13px;padding:7px 11px}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--edge)}
+.entry div{overflow-wrap:anywhere}.entry .metric small{font-weight:400}.entry small{display:block;margin-top:4px}.metric{color:var(--accent);font-size:14px;text-align:right;font-weight:bold}
+.entry button{background:transparent}.entry button:hover{color:var(--accent)}
+#history p{font-size:14px;color:var(--muted)}#history a{color:var(--accent)}
+@media(max-width:1050px){nav{gap:8px}.brand{font-size:21px}nav a,nav button{font-size:12px}}
+@media(max-width:680px){.hero{padding:22px 16px}.hero h1{font-size:clamp(29px,8.5vw,46px)}nav{gap:3px}.brand{width:100%;margin-bottom:6px}.entry{grid-template-columns:minmax(0,1fr) auto;gap:6px}.metric{grid-row:2;grid-column:1/-1;text-align:left}.entry .metric small{display:inline;margin-left:6px}nav .active{display:flex}nav a,nav button{padding:6px 5px;font-size:11px}header{font-size:11px}}
+</style><nav><div class=brand><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><div>SliceSearch<small>Passage explorer</small></div></div><label>WORKSPACE</label><a href="#q" class=active><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0 M15 15 21 21"/></svg>Search</a><a href="#history"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v6l4 2"/></svg>History</a><button onclick="document.getElementById('modal').showModal()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V20M4 12H20"/></svg>Add text</button><a href="pitch.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4H22M4 4V17H20V4M12 17V22M8 22H16"/></svg>Pitch</a><a href="/docs"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6L2 12 8 18M16 6L22 12 16 18"/></svg>API docs</a><p><span>Check the evidence</span>Open the original text to see a highlighted passage, or check a quote against the source.</p></nav><header><span>Workspace &nbsp; / &nbsp; Search</span><button type=button id=switchTheme onclick="toggleTheme()">Dark mode</button></header><main><div class=hero><label>PASSAGE EXPLORER</label><h1 data-echo="Find the passage.">Find the passage.<br><em>Skip the full page.</em></h1><svg aria-hidden="true" viewBox="0 0 300 200" preserveAspectRatio="xMaxYMid slice">
+<defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path stroke="#121212" stroke-width="4" d="M0 0V9"/></pattern></defs>
+<path fill="#ff701f" d="M140 0H300V200H39L72 142H30L55 127H82L119 62H83L85 57H120Z"/>
+<path fill="url(#hatch)" d="M200 0H300V200H100Z"/>
+<g transform="translate(157 98) rotate(-12)" stroke="#101010" stroke-width="6" stroke-linejoin="round">
+<path d="M-77 27 0-10 77 27 0 65Z" fill="#fff"/><path d="M-77 6 0-31 77 6 0 44Z" fill="#ff701f"/>
+<path d="M-77-16 0-53 77-16 0 22Z" fill="#faf8f3"/><path d="M-29-15 0-29 29-15 0-2Z" fill="#101010"/></g>
+<path stroke="#eee" stroke-width="3" d="M47 40H95M10 149H110M203 93H257M211 98H277"/><path stroke="#111" stroke-width="6" d="M116 62H195M179 139H262M87 122H127"/></svg></div>
 <div class=row style="margin-bottom:12px"><select id=mode aria-label="Retrieval method"><option value=search>Keyword search</option><option value=semantic>AI · MiniLM</option><option value=web>Wikipedia · live</option></select><small id=hint>Search indexed documents</small></div><form><input aria-label="Question" required value="How many uploads per minute?" id=q maxlength=250><button class=primary>Search ↗</button></form>
 <div class="row options"><select aria-label="Source" id=src></select><div id=chips></div></div>
 <div id=notice role=status></div>
@@ -56,14 +94,54 @@ hr{border-color:var(--edge)}blockquote{font-size:23px;border-color:#adca60}mark{
 <aside><div class=tag>Token savings</div><strong id=pct></strong><small id=goal></small><p></p>
 <div class=row>Page text <span id=total></span></div><progress value=1 max=1></progress>
 <div class=row>Passage + citation <span id=count></span></div><progress id=bar max=1></progress><br><small id=note></small></aside></section>
-<footer><small>Local index · Wikipedia excerpts by Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) · Atlas and Beacon are fictional examples. Results may be irrelevant. Check the source before relying on a passage.</small></footer>
+<div id="history" tabindex="-1"><div class=row><h2>Search history</h2><button id=clearLog>Clear history</button></div>
+<p id=logInfo></p><div id=entries></div><p><small id=storageNote>Last 100 searches in this browser. Counts compare the indexed text with the cited response, excluding discovery and inspection.</small></p><a href="#q">↑ Back to search</a></div><footer><small>Local index · Wikipedia excerpts by Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) · Atlas and Beacon are fictional examples. Results may be irrelevant. Check the source before relying on a passage.</small></footer>
 <dialog id=modal><h2>Index a document</h2><input id=name placeholder="Document title" maxlength=100><textarea rows=9 id=body placeholder="Paste text here. Use # for headings." maxlength=300000></textarea><p><small>Saved on this computer in index.sqlite.</small></p><div class=row><button onclick="$('#modal').close()">Cancel</button><button class=primary id=add>Add to index</button></div></dialog></main>
 <script>
 const $=s=>document.querySelector(s),put=(s,v)=>$(s).textContent=v
 async function api(path,opt){let r=await fetch(path,opt);if(!r.ok)throw Error('Request failed. Check your input and try again.');return r.json()}
 async function sources(id=''){let src=$('#src');src.replaceChildren(new Option('All documents',''));for(let [url,title] of await api('/sources'))src.add(new Option(title,url));src.value=id}
+
+const logKey='slice-search-history-v1'
+let logItems=[]
+function readLog(){
+ try{let list=JSON.parse(localStorage.getItem(logKey)||'[]');if(Array.isArray(list))logItems=list.filter(x=>x&&typeof x.q==='string').slice(0,100)}catch{}
+}
+function drawLog(){
+ const out=$('#entries');out.replaceChildren()
+ const hits=logItems.filter(x=>x.total>0)
+ const before=hits.reduce((s,x)=>s+x.total,0),after=hits.reduce((s,x)=>s+x.count,0)
+ $('#clearLog').disabled=!logItems.length
+ put('#logInfo',logItems.length?logItems.length+(logItems.length===1?' search':' searches')+(before?' · '+Math.abs(before-after).toLocaleString()+' tokens '+(before>=after?'saved':'extra')+' across '+hits.length+(hits.length===1?' matched search':' matched searches'):''):'No searches yet. Run a search to see its token savings here.')
+ for(let item of logItems){
+ const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node}
+ const row=el('div','');row.className='entry'
+ const desc=el('div',item.q)
+ desc.append(el('small',new Date(item.time).toLocaleString()+' · '+item.mode+' · '+item.title))
+ const delta=item.total-item.count
+ const score=el('div',item.total?(Math.abs(delta)*100/item.total).toFixed(1)+'% '+(delta>=0?'saved':'extra'):'No match')
+ score.className='metric'
+ if(item.total)score.append(el('small',item.total.toLocaleString()+' → '+item.count.toLocaleString()+' tokens'))
+ const del=el('button','Delete');del.setAttribute('aria-label','Delete search '+item.q)
+ del.onclick=()=>{logItems=logItems.filter(x=>x!==item);saveLog()}
+ row.append(desc,score,del);out.append(row)
+ }
+}
+function saveLog(){
+ try{if(logItems.length)localStorage.setItem(logKey,JSON.stringify(logItems));else localStorage.removeItem(logKey)}
+ catch{put('#storageNote','Storage unavailable. History is temporary.')}
+ drawLog()
+}
+function logSearch(q,mode,r){
+ logItems.unshift({q,mode,time:Date.now(),title:r?.title||'No matching source',total:r?.total||0,count:r?.count||0})
+ logItems=logItems.slice(0,100);saveLog()
+}
+$('#clearLog').onclick=()=>{if(confirm('Delete all SliceSearch history in this browser?')){logItems=[];saveLog()}}
+window.addEventListener('storage',e=>{if(e.key===logKey){readLog();drawLog()}})
+readLog();drawLog()
 let run=0
-async function search(){
+async function search(record=true){
+const modeName=$("#mode").selectedOptions[0].textContent
 let n=++run;$('#cards').style.display='none';put('#notice','Searching…')
 try{
 let method=$('#mode').value,query=$('#q').value.trim(),url=$('#src').value
@@ -72,12 +150,12 @@ if(method==='web'){
  put('#notice','Looking up Wikipedia introductions…')
  let ids=await api('/web?'+new URLSearchParams({query}))
  if(n!==run)return
- if(!ids.length)return put('#notice','No Wikipedia introductions found.')
+ if(!ids.length){if(record)logSearch(query,modeName);return put('#notice','No Wikipedia introductions found.')}
  url=ids[0];await sources(url);$('#mode').value='search';hint();method='search'
 }
 let r=await api('/'+method+'?'+new URLSearchParams({query,url}))
 if(n!==run)return
-if(!r.url)return put('#notice','No matching passage. Try different keywords or another document.')
+if(!r.url){if(record)logSearch(query,modeName);return put('#notice','No matching passage. Try different keywords or another document.')}
 let data=await api('/open?'+new URLSearchParams({url:r.url,slice_id:r.slice_id}))
 if(n!==run)return
 put('#notice',r.similarity?'MiniLM similarity '+r.similarity.toFixed(2)+' · Check the passage for relevance.':r.url.startsWith('https://en.wikipedia.org/')?'Wikipedia introduction · choose other indexed articles from the menu.':'')
@@ -86,6 +164,7 @@ $('#claim').value=r.passage;put('#verdict','')
 $('#claim').oninput=()=>put('#verdict','')
 $('#verify').onclick=async()=>{let claim=$('#claim').value;try{let check=await api('/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:r.url,claim})});if(n===run&&claim===$('#claim').value)put('#verdict',check.matched?'Exact sentence found in this source.':'No exact match. Leave this claim out.')}catch(e){put('#verdict','Enter one complete sentence.')}}
 $('#cards').style.display='grid';put('#quote',data.passage);put('#title',r.title);put('#sec',r.section);put('#ref',r.url+' • '+r.slice_id);put('#json',JSON.stringify(data,null,2))
+if(record)logSearch(query,modeName,r)
 let gain=100*(1-r.count/r.total)
 put('#pct',gain.toFixed(1)+'%');put('#goal',gain>=70?'✓ 70% savings target met':'Below the 70% savings target')
 put('#total',r.total);put('#count',r.count);$('#bar').value=Math.min(1,r.count/r.total)
@@ -98,5 +177,5 @@ function hint(){let mode=$('#mode').value;$('#src').disabled=mode==='web';put('#
 $('#mode').onchange=()=>{run++;hint();$('#cards').style.display='none';put('#notice','')}
 for(let q of ['Uploads per minute','Refund window','Password reset links']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>{$('#mode').value='search';hint();$('#src').value='';$('#q').value=q;search()};$('#chips').append(b)}
 $('#add').onclick=async()=>{try{let url=await api('/index',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('#name').value.trim(),text:$('#body').value.trim()})});await sources(url);$('#mode').value='search';hint();$('#modal').close();$('#q').value='';$('#q').placeholder='Search your document';$('#q').focus();run++;$('#cards').style.display='none';put('#notice','Document indexed. Enter a question.')}catch(e){alert(e.message)}}
-sources().then(search)
+sources().then(()=>search(false))
 </script></html>
