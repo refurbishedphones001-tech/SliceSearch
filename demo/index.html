@@ -1,0 +1,61 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>SliceSearch • Passage explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f2;color:#192e26;font:16px/1.5 system-ui}main,header{width:min(1000px,92%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid #dae0d7}b{font-size:21px;letter-spacing:-1px}i{display:inline-block;background:#207c54;width:24px;height:20px;transform:skew(-20deg);border-block:5px solid #91d9a4;margin-right:10px}a{color:inherit}button,input,select,textarea{font:inherit;color:inherit;padding:10px 14px;border:1px solid #d3dbd1;background:white;border-radius:10px;min-width:0}button,summary{cursor:pointer}button:hover{border-color:#207c54}button.primary{background:#184c39;color:white;padding-inline:24px}h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.055em;line-height:1.12;margin:44px 0 24px}em{font-style:normal;color:#21845d}form{display:flex;padding:7px;background:white;border:1px solid #bfcec0;border-radius:16px;box-shadow:0 5px 18px #152e2310}input{flex:1;border:none}select{max-width:100%}small,label,.tag{font-size:13px;color:#536960}.tag{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase}#chips button{font-size:13px;background:transparent;border-radius:22px;padding:6px 10px;margin:4px 3px 4px 0}.options{margin:14px 0 26px}article,aside,dialog{background:white;border-radius:20px;border:1px solid #dbe1d7;padding:26px;min-width:0;overflow-wrap:anywhere}section{display:grid;grid-template-columns:1.65fr 1fr;gap:16px}aside{background:#163d31;color:white}aside .tag,aside small{color:#b4d0c3}strong{display:block;font-size:44px;color:#b5f795;letter-spacing:-2px}blockquote{font:26px/1.4 Georgia;margin:24px 0;border-left:4px solid #9be28b;padding-left:18px}details{margin-top:16px}pre{white-space:pre-wrap;font:14px/1.6 system-ui;max-height:300px;overflow:auto}hr{border:0;border-top:1px solid #dde6de;margin:20px 0}progress{width:100%;accent-color:#a4ec93;margin-bottom:10px}dialog{width:min(520px,94%)}dialog input,textarea{border:1px solid #ccc;width:100%;margin-bottom:12px}footer{padding:24px 0}#notice{margin:12px 0}dialog::backdrop{background:#14261d70}@media(max-width:710px){section{grid-template-columns:1fr}article,aside{padding:18px}input{padding:8px;font-size:15px}button.primary{padding:10px}header{font-size:13px}}
+</style>
+<header><b><i></i>SliceSearch</b><div class=row><a href="pitch.html">Pitch</a><button onclick="$('#modal').showModal()">+ Add text</button></div></header>
+<main><h1>Find the passage.<br><em>Skip the full page.</em></h1>
+<div class=row style="margin-bottom:12px"><select id=mode aria-label="Retrieval method"><option value=search>Keyword search</option><option value=web>Wikipedia · live</option></select><small id=hint>Search indexed documents</small></div><form><input aria-label="Question" required value="How many uploads per minute?" id=q maxlength=250><button class=primary>Search ↗</button></form>
+<div class="row options"><select aria-label="Source" id=src></select><div id=chips></div></div>
+<div id=notice role=status></div>
+<section hidden id=cards style="display:none"><article><div class=row><span class=tag>Top passage</span><button id=copy>Copy citation</button></div>
+<blockquote id=quote></blockquote><b id=title></b><div id=sec></div><small id=ref></small><br><a id=link target=_blank rel=noopener hidden>Open Wikipedia article ↗</a><hr>
+<details><summary>Check an exact quote</summary><p><small>Match one complete sentence against this source. A match confirms wording only.</small></p><textarea id=claim aria-label="Quote" rows=2 maxlength=2000></textarea><button id=verify>Check quote</button><p id=verdict role=status></p></details>
+<details id=doc><summary>View original text</summary><pre id=full></pre></details>
+<details><summary>Agent response JSON</summary><pre id=json></pre></details></article>
+<aside><div class=tag>Token savings</div><strong id=pct></strong><small id=goal></small><p></p>
+<div class=row>Page text <span id=total></span></div><progress value=1 max=1></progress>
+<div class=row>Passage + citation <span id=count></span></div><progress id=bar max=1></progress><br><small id=note></small></aside></section>
+<footer><small>Browser demo · Wikipedia excerpts by Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) · Atlas and Beacon are fictional examples. Results may be irrelevant. Check the source before relying on a passage.</small></footer>
+<dialog id=modal><h2>Index a document</h2><input id=name placeholder="Document title" maxlength=100><textarea rows=9 id=body placeholder="Paste text here. Use # for headings." maxlength=300000></textarea><p><small>Stored only in this tab until reload.</small></p><div class=row><button onclick="$('#modal').close()">Cancel</button><button class=primary id=add>Add to index</button></div></dialog></main>
+<script src="token.js"></script><script src="browser.js"></script><script>
+const $=s=>document.querySelector(s),put=(s,v)=>$(s).textContent=v
+async function api(path,opt){return browserAPI(path,opt);let r=await fetch(path,opt);if(!r.ok)throw Error('Request failed. Check your input and try again.');return r.json()}
+async function sources(id=''){let src=$('#src');src.replaceChildren(new Option('All documents',''));for(let [url,title] of await api('/sources'))src.add(new Option(title,url));src.value=id}
+let run=0
+async function search(){
+let n=++run;$('#cards').style.display='none';put('#notice','Searching…')
+try{
+let method=$('#mode').value,query=$('#q').value.trim(),url=$('#src').value
+if(!query) return put('#notice','Enter a question.')
+if(method==='web'){
+ put('#notice','Looking up Wikipedia introductions…')
+ let ids=await api('/web?'+new URLSearchParams({query}))
+ if(n!==run)return
+ if(!ids.length)return put('#notice','No Wikipedia introductions found.')
+ url=ids[0];await sources(url);$('#mode').value='search';hint();method='search'
+}
+let r=await api('/'+method+'?'+new URLSearchParams({query,url}))
+if(n!==run)return
+if(!r.url)return put('#notice','No matching passage. Try different keywords or another document.')
+let data=await api('/open?'+new URLSearchParams({url:r.url,slice_id:r.slice_id}))
+if(n!==run)return
+put('#notice',r.similarity?'MiniLM similarity '+r.similarity.toFixed(2)+' · Check the passage for relevance.':r.url.startsWith('https://en.wikipedia.org/')?'Wikipedia introduction · choose other indexed articles from the menu.':'')
+$('#link').hidden=!r.url.startsWith('https://en.wikipedia.org/');if(!$('#link').hidden)$('#link').href=r.url
+$('#claim').value=r.passage;put('#verdict','')
+$('#claim').oninput=()=>put('#verdict','')
+$('#verify').onclick=async()=>{let claim=$('#claim').value;try{let check=await api('/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:r.url,claim})});if(n===run&&claim===$('#claim').value)put('#verdict',check.matched?'Exact sentence found in this source.':'No exact match. Leave this claim out.')}catch(e){put('#verdict','Enter one complete sentence.')}}
+$('#cards').style.display='grid';put('#quote',data.passage);put('#title',r.title);put('#sec',r.section);put('#ref',r.url+' • '+r.slice_id);put('#json',JSON.stringify(data,null,2))
+let gain=100*(1-r.count/r.total)
+put('#pct',gain.toFixed(1)+'%');put('#goal',gain>=70?'✓ 70% savings target met':'Below the 70% savings target')
+put('#total',r.total);put('#count',r.count);$('#bar').value=Math.min(1,r.count/r.total)
+put('#note',r.excerpt+' tokens in the passage alone. Savings compare the original text with the compact citation JSON using cl100k_base. Search and outline calls are excluded.')
+$('#doc').open=false;put('#full','');$('#doc').ontoggle=async()=>{if($('#doc').open){let text=docs.get(r.url).text;if(n!==run)return;let i=text.indexOf(data.passage),m=document.createElement('mark');m.textContent=data.passage;$('#full').replaceChildren(text.slice(0,i),m,text.slice(i+data.passage.length));$('#full').scrollTop=m.offsetTop-$('#full').offsetTop-50}}
+put('#copy','Copy citation');$('#copy').onclick=async()=>{await navigator.clipboard.writeText(data.passage+' — '+r.title+', '+r.section+' ('+r.url+' #'+r.slice_id+')');put('#copy','Copied')}
+}catch(e){put('#notice',$('#mode').value==='web'?'Wikipedia unavailable. Try keyword search.':$('#mode').value==='semantic'?'Run AI-Setup.cmd to install MiniLM or try keyword search.':e.message)}}
+$('form').onsubmit=e=>{e.preventDefault();search()};$('#src').onchange=search
+function hint(){let mode=$('#mode').value;$('#src').disabled=mode==='web';put('#hint',mode==='web'?'Search sends your query to Wikipedia':mode==='semantic'?'Local model · newest 256 passages':'Search indexed documents')}
+$('#mode').onchange=()=>{run++;hint();$('#cards').style.display='none';put('#notice','')}
+for(let q of ['Uploads per minute','Refund window','Password reset links']){let b=document.createElement('button');b.textContent=q;b.onclick=()=>{$('#mode').value='search';hint();$('#src').value='';$('#q').value=q;search()};$('#chips').append(b)}
+$('#add').onclick=async()=>{try{let url=await api('/index',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:$('#name').value.trim(),text:$('#body').value.trim()})});await sources(url);$('#mode').value='search';hint();$('#modal').close();$('#q').value='';$('#q').placeholder='Search your document';$('#q').focus();run++;$('#cards').style.display='none';put('#notice','Document indexed. Enter a question.')}catch(e){alert(e.message)}}
+sources().then(search)
+</script></html>
