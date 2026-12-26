@@ -10,6 +10,12 @@ with tempfile.TemporaryDirectory() as d,TestClient(app.app) as c:
         info=c.get('/inspect',params=dict(url=url,query=q)).json()
         result=c.get('/open',params=dict(url=url,slice_id=info['matches'][0]['slice_id']))
         assert result.json()['passage']==answer and answer in app.page(url)[2]
+        for source in [None,1]:
+            params=dict(url=url,slice_id=info['matches'][0]['slice_id'],compact=True)
+            if source:params['source_number']=source
+            packed=c.get('/open',params=params)
+            assert packed.json()==[source or url,answer]
+            assert app.tokens(packed.text)<=0.30*info['total']
         count=app.tokens(result.text)
         assert count==app.search(q)['count']
         assert count <= 0.3*info["total"]

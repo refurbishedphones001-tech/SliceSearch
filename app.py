@@ -100,10 +100,13 @@ def inspect(url:str,query:str):
     return dict(title=title,total=total,outline=outline,warnings=['Unverified source']+([] if stamp else ['Unknown publication date']),matches=[dict(slice_id=r[1],section=r[2]) for r in rows[:5]])
 
 @app.get('/open')
-def open_slice(url:str,slice_id:str):
+def open_slice(url:str,slice_id:str,compact:bool=False,source_number:int|None=None):
     with closing(sqlite3.connect(db)) as c:
         row=c.execute('select section,passage from parts where url=? and id=?',(url,slice_id)).fetchone()
     if not row:raise HTTPException(404,'Unknown passage')
+    if compact:
+        if source_number is not None and source_number<1:raise HTTPException(422,'Use a one-based source number')
+        return [source_number if source_number is not None else url,row[1]]
     return dict(url=url,section=row[0],passage=row[1])
 
 @app.get('/search')

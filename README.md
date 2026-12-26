@@ -41,11 +41,27 @@ Select Live web · Exa in the browser and enter a query. Only a submitted web qu
 
 The app requests five results. Expand a title to read its excerpt or visit the source. The starred source supplied the top passage. Ranking uses query overlap, source position and passage length. The result may be incomplete or incorrect. Quote checking is limited to the selected excerpt.
 
-The web baseline counts compact JSON for the retrieved titles, URLs and excerpts (up to 18,000 characters per source). The output counts a single compact JSON citation with URL, section and passage using cl100k_base. Savings describe the agent context reduction if only that citation is passed on. They exclude provider work, discovery, HTTP overhead and full-page sizes. History stays in this browser. Failed searches do not contribute to savings.
 
 ## Full-page measurements and suggestions
 This supersedes the excerpt-only calculation above. For a live search we now request the cited URL through Exa web_fetch_exa without a relevance query. We follow explicit continuations up to six calls, remove the provider envelope, and require the returned passage to appear verbatim. Only the cited page contributes to the baseline. The full page is the reader's extracted document, which can differ from rendered HTML, dynamic content or the latest site revision.
 
 Savings = 100 × (1 − compact cited JSON tokens / extracted page tokens), using cl100k_base. This measures agent context, excluding discovery, inspection, transport and provider costs. Missing, capped or mismatched text is unmeasured. Old records cannot be reliably recalculated because they lack original snapshots. Local samples use indexed text and are excluded from the full-page total.
 
-Suggestions filter local examples and same-mode recent searches as you type. Use arrows and Enter or select a suggestion. Typing alone sends no query. Use Clear history to remove local records. A verbatim match confirms provenance only. Human or benchmark review must establish answer correctness separately.
+## Live predictions and compact responses
+
+With Live suggestions checked, web prefixes of 2–100 characters go to Google through the SliceSearch endpoint after a 280 ms pause. Wikipedia provides backup suggestions. Disable the checkbox for local history and examples only. Arrows select, Right completes, Enter searches and Escape dismisses. The standalone demo and Python UI use the hosted suggestion endpoint. The endpoint code is in suggestions.mjs.
+
+For web queries we return [URL, exact passage]. Agent response JSON also offers [source number, exact passage] if the caller already has the source list. The number is one-based and valid only for that list. Only the standalone response contributes to the dashboard total. For local API clients, append &compact=true to /open and optionally &source_number=1 when the client already associates the URL with source 1. The original response remains the default.
+
+## Controlled retrieval benchmark
+
+I froze 100 new software and technology questions and expected-answer patterns before evaluating them. These are project tests, not an official or externally blinded set. The benchmark uses one predetermined page per question from 100 distinct hostnames. I corrected unavailable URLs using the same question and answer pattern. The final URLs and SHA256 fingerprints are in SliceSearch-100.csv. We extract HTML body text with BeautifulSoup, including navigation, without scripts, styling or hidden elements. The webResult function sees that page as its only candidate. This tests selection and packing separately from live Exa discovery, network failures, and page verification. I compared two formats on identical inputs using cl100k_base.
+
+| Group | Mean original savings | Mean compact savings | Minimum compact | Pattern hits before and after |
+|---|---:|---:|---:|---:|
+| 100 pages | 95.54% | 96.80% | 85.06% | 47/100 |
+| 16 pages of 500 tokens or less | 89.45% | 92.62% | 85.06% | 14/16 |
+
+The total output fell from 3,941 to 2,886 tokens. All 100 returned passages stayed byte-identical. Matching an expected term can miss paraphrases or reward a wrong statement. A high compression score alone cannot establish correctness. Pages ranged from 198 to 78,311 tokens. Extremely short pages and long required answers can miss the threshold. For example, a separate 216-token JUT snapshot cost 85 tokens originally, 74 with the URL and 62 with an existing source list. Never count the linked format as standalone.
+
+Run python benchmark.py with curl, Node 20+, Python and the project dependencies to fetch the final URLs and repeat. The script reports changed page hashes and unavailable pages. Source pages can change. Redistributing website snapshots is avoided. The saved run is in the CSV. The original and compact passage selections are asserted equal. Run python check.py for offline retrieval and API regressions after tokenizer initialization.

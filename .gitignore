@@ -3,3 +3,4 @@ __pycache__/
 *.sqlite*
 *.pyc
 .env*
+benchmark-cache/
