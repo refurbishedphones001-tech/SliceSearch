@@ -75,6 +75,9 @@ h2{font-size:32px;letter-spacing:-.02em;margin:0}#history button{font-size:13px;
 #history p{font-size:14px;color:var(--muted)}#history a{color:var(--accent)}
 @media(max-width:1050px){nav{gap:8px}.brand{font-size:21px}nav a,nav button{font-size:12px}}
 @media(max-width:680px){.hero{padding:22px 16px}.hero h1{font-size:clamp(29px,8.5vw,46px)}nav{gap:3px}.brand{width:100%;margin-bottom:6px}.entry{grid-template-columns:minmax(0,1fr) auto;gap:6px}.metric{grid-row:2;grid-column:1/-1;text-align:left}.entry .metric small{display:inline;margin-left:6px}nav .active{display:flex}nav a,nav button{padding:6px 5px;font-size:11px}header{font-size:11px}}
+form{position:relative;z-index:3}#suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--paper);border:1px solid var(--edge);box-shadow:0 12px 28px #0004;max-height:260px;overflow:auto}
+#suggest button{width:100%;display:block;border:none;text-align:left;border-radius:0;overflow-wrap:anywhere}
+#suggest button:hover,#suggest [aria-selected=true]{background:var(--lime);color:black}
 </style><nav><div class=brand><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7 12 2 22 7 12 12Z M2 12 12 17 22 12 M2 17 12 22 22 17"/></svg><div>SliceSearch<small>Passage explorer</small></div></div><label>WORKSPACE</label><a href="#q" class=active><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 0-14 0 7 7 0 1 0 14 0 M15 15 21 21"/></svg>Search</a><a href="#history"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7M12 7v6l4 2"/></svg>History</a><button onclick="document.getElementById('modal').showModal()"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4V20M4 12H20"/></svg>Add text</button><a href="pitch.html"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4H22M4 4V17H20V4M12 17V22M8 22H16"/></svg>Pitch</a><a href="/docs"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6L2 12 8 18M16 6L22 12 16 18"/></svg>API docs</a><p><span>Check the evidence</span>Open the original text to see a highlighted passage, or check a quote against the source.</p></nav><header><span>Workspace &nbsp; / &nbsp; Search</span><button type=button id=switchTheme onclick="toggleTheme()">Dark mode</button></header><main><div class=hero><label>PASSAGE EXPLORER</label><h1 data-echo="Find the passage.">Find the passage.<br><em>Skip the full page.</em></h1><svg aria-hidden="true" viewBox="0 0 300 200" preserveAspectRatio="xMaxYMid slice">
 <defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path stroke="#121212" stroke-width="4" d="M0 0V9"/></pattern></defs>
 <path fill="#ff701f" d="M140 0H300V200H39L72 142H30L55 127H82L119 62H83L85 57H120Z"/>
@@ -83,7 +86,7 @@ h2{font-size:32px;letter-spacing:-.02em;margin:0}#history button{font-size:13px;
 <path d="M-77 27 0-10 77 27 0 65Z" fill="#fff"/><path d="M-77 6 0-31 77 6 0 44Z" fill="#ff701f"/>
 <path d="M-77-16 0-53 77-16 0 22Z" fill="#faf8f3"/><path d="M-29-15 0-29 29-15 0-2Z" fill="#101010"/></g>
 <path stroke="#eee" stroke-width="3" d="M47 40H95M10 149H110M203 93H257M211 98H277"/><path stroke="#111" stroke-width="6" d="M116 62H195M179 139H262M87 122H127"/></svg></div>
-<div class=row style="margin-bottom:12px"><select id=mode aria-label="Retrieval method"><option value=internet selected>Live web · Exa</option><option value=search>Keyword search</option><option value=semantic>AI · MiniLM</option><option value=web>Wikipedia · live</option></select><small id=hint>Web queries go to Exa</small></div><form><input aria-label="Question" required placeholder="Search the web…" id=q maxlength=250><button class=primary>Search ↗</button></form>
+<div class=row style="margin-bottom:12px"><select id=mode aria-label="Retrieval method"><option value=internet selected>Live web · Exa</option><option value=search>Keyword search</option><option value=semantic>AI · MiniLM</option><option value=web>Wikipedia · live</option></select><small id=hint>Web queries go to Exa</small></div><form><input aria-label="Question" required placeholder="Search the web…" id=q maxlength=250 role=combobox aria-autocomplete=list aria-controls=suggest aria-expanded=false autocomplete=off><button class=primary>Search ↗</button><div id=suggest role=listbox aria-label="Suggestions" hidden></div></form>
 <div class="row options"><small id="scope">Try a local example</small><select aria-label="Source" id=src></select><div id=chips></div></div>
 <div id=notice role=status>Search across websites or try a local example above.</div>
 <section hidden id=cards style="display:none"><article><div class=row><span class=tag>Top passage</span><button id=copy>Copy citation</button></div>
@@ -95,7 +98,7 @@ h2{font-size:32px;letter-spacing:-.02em;margin:0}#history button{font-size:13px;
 <div class=row><span id=baseline>Page text</span> <span id=total></span></div><progress value=1 max=1></progress>
 <div class=row>Passage + citation <span id=count></span></div><progress id=bar max=1></progress><br><small id=note></small></aside></section>
 <div id="history" tabindex="-1"><div class=row><h2>Search history</h2><button id=clearLog>Clear history</button></div>
-<p id=logInfo></p><div id=entries></div><p><small id=storageNote>Last 100 searches in this browser. Web savings compare retrieved excerpts and metadata with one cited passage. Local savings use indexed text. Discovery and inspection costs are excluded.</small></p><a href="#q">↑ Back to search</a></div><footer><small>Local index · Wikipedia excerpts by Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) · Atlas and Beacon are fictional examples. Results may be irrelevant. Check the source before relying on a passage.</small></footer>
+<p id=logInfo></p><div id=entries></div><p><small id=storageNote>Last 100 searches in this browser. Web savings compare the cited page’s complete extracted text with one cited passage. Only verified full-page comparisons count toward the total. Older excerpt records remain separate. Discovery and inspection costs are excluded.</small></p><a href="#q">↑ Back to search</a></div><footer><small>Local index · Wikipedia excerpts by Wikipedia contributors (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>) · Atlas and Beacon are fictional examples. Results may be irrelevant. Check the source before relying on a passage.</small></footer>
 <dialog id=modal><h2>Index a document</h2><input id=name placeholder="Document title" maxlength=100><textarea rows=9 id=body placeholder="Paste text here. Use # for headings." maxlength=300000></textarea><p><small>Saved on this computer in index.sqlite.</small></p><div class=row><button onclick="$('#modal').close()">Cancel</button><button class=primary id=add>Add to index</button></div></dialog></main>
 <script src="/token.js"></script><script>
 const $=s=>document.querySelector(s),put=(s,v)=>$(s).textContent=v
@@ -109,18 +112,22 @@ function readLog(){
 }
 function drawLog(){
  const out=$('#entries');out.replaceChildren()
- const hits=logItems.filter(x=>x.total>0)
+ const hits=logItems.filter(x=>x.total>0&&x.basis==='Full page')
  const before=hits.reduce((s,x)=>s+x.total,0),after=hits.reduce((s,x)=>s+x.count,0)
  $('#clearLog').disabled=!logItems.length
- put('#logInfo',logItems.length?logItems.length+(logItems.length===1?' search':' searches')+(before?' · '+Math.abs(before-after).toLocaleString()+' tokens '+(before>=after?'saved':'extra')+' across '+hits.length+(hits.length===1?' matched search':' matched searches'):''):'No searches yet. Run a search to see its token savings here.')
+ put('#logInfo',logItems.length?logItems.length+(logItems.length===1?' search':' searches')+(before?' · '+Math.abs(before-after).toLocaleString()+' tokens '+(before>=after?'saved':'extra')+' across '+hits.length+(hits.length===1?' full-page search':' full-page searches'):''):'No searches yet. Run a search to see its token savings here.')
  for(let item of logItems){
  const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node}
  const row=el('div','');row.className='entry'
  const desc=el('div',item.q)
- desc.append(el('small',new Date(item.time).toLocaleString()+' · '+item.mode+' · '+item.title))
+ desc.append(el('small',new Date(item.time).toLocaleString()+' · '+item.mode+' · '+(item.basis||(item.mode.includes('Exa')?'Legacy excerpts':'Previous index'))+' · '+item.title))
+ if(item.basis==='Full page'&&/^https?:\/\//.test(item.source||'')){
+ const a=el('a','Cited page ↗');a.href=item.source;a.target='_blank';a.rel='noopener noreferrer';desc.append(a)
+ }
  const delta=item.total-item.count
- const score=el('div',item.total?(Math.abs(delta)*100/item.total).toFixed(1)+'% '+(delta>=0?'saved':'extra'):item.failed?'Unavailable':'No match')
+ const score=el('div',item.total?(Math.abs(delta)*100/item.total).toFixed(1)+'% '+(delta>=0?'saved':'extra'):item.basis==='Unmeasured'?'Unmeasured':item.failed?'Unavailable':'No match')
  score.className='metric'
+ if(item.basis==='Unmeasured')score.append(el('small','— → '+item.count+' tokens'))
  if(item.total)score.append(el('small',item.total.toLocaleString()+' → '+item.count.toLocaleString()+' tokens'))
  const del=el('button','Delete');del.setAttribute('aria-label','Delete search '+item.q)
  del.onclick=()=>{logItems=logItems.filter(x=>x!==item);saveLog()}
@@ -133,16 +140,16 @@ function saveLog(){
  drawLog()
 }
 function logSearch(q,mode,r){
- logItems.unshift({q,mode,time:Date.now(),title:r?.title||'No matching source',total:r?.total||0,count:r?.count||0,failed:!!r?.failed})
+ logItems.unshift({q,mode,time:Date.now(),source:r?.basis==='Full page'?r.url:null,basis:r?.basis||(r?.failed?'Unavailable':'No match'),title:r?.title||'No matching source',total:r?.total||0,count:r?.count||0,failed:!!r?.failed})
  logItems=logItems.slice(0,100);saveLog()
 }
 $('#clearLog').onclick=()=>{if(confirm('Delete all SliceSearch history in this browser?')){logItems=[];saveLog()}}
 window.addEventListener('storage',e=>{if(e.key===logKey){readLog();drawLog()}})
 readLog();drawLog()
-async function discover(query){
+async function exaCall(name,args){
  const opts={method:'POST',signal:AbortSignal.timeout(25000),credentials:'omit',referrerPolicy:'no-referrer',
  headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},
- body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name:'web_search_exa',arguments:{query,numResults:5}}})}
+ body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/call',params:{name,arguments:args}})}
  let resp
  for(let attempt=0;attempt<2;attempt++){
   try{resp=await fetch('https://mcp.exa.ai/mcp',opts)}
@@ -156,6 +163,10 @@ async function discover(query){
  const result=(events.length?events.map(x=>JSON.parse(x)):[JSON.parse(raw)]).find(x=>x.result)?.result
  if(!result||result.isError)throw Error('Exa did not return a result set.')
  const text=result.content.map(x=>x.text||'').join('\n').replaceAll('\r','')
+ return text
+}
+async function discover(query){
+ const text=await exaCall('web_search_exa',{query,numResults:5})
  const hits=[]
  for(const block of text.split(/^Title: /m).slice(1)){
   const m=block.match(/^([^\n]+)\nURL: (https?:\/\/\S+)\n(?:[^\n]*\n){0,6}?(?:Highlights|Text|Content):\s*([\s\S]+)/)
@@ -178,12 +189,12 @@ function webResult(query,hits){
   for(const line of hit.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(x=>x.length>8)){
    const words=new Set(terms(line))
    const score=keywords.filter(t=>words.has(t)).length*3+1/(1+i)+(line.length>45?1:0)+(line.length<500?1:0)-(/^(https?:|\[|#|\|)/i.test(line)?1.5:0)
-   if(score>top){top=score;chosen=hit;passage=line.slice(0,1200)}
+   if(score>top){top=score;chosen=hit;passage=line.split(/(?<=[.!?])<sup>/)[0].slice(0,1200)}
   }
  }
  if(!chosen)return null
  const data={url:chosen.url,section:'Web excerpt',passage}
- return {...data,title:chosen.title,slice_id:'Web excerpt',total:countTokens(JSON.stringify(hits)),count:countTokens(JSON.stringify(data)),excerpt:countTokens(data.passage),hits,chosen,data}
+ return {...data,title:chosen.title,slice_id:'Web excerpt',total:0,count:countTokens(JSON.stringify(data)),excerpt:countTokens(data.passage),hits,chosen,data}
 }
 function listWeb(r){
  const wrap=$('#webList');wrap.replaceChildren()
@@ -196,9 +207,74 @@ function listWeb(r){
  }
 }
 
+async function fullText(url,active){
+ let offset=0,body=''
+ for(let step=0;step<6;step++){
+  if(!active())throw Error('Cancelled')
+  const raw=await exaCall('web_fetch_exa',{urls:[url],maxCharacters:39000,offset})
+  const doc=raw.match(/^# [^\n]*\nURL: (https?:\/\/\S+)\n(?:(?:Published|Author): [^\n]*\n)*\n([\s\S]+)$/)
+  if(!doc||new URL(doc[1]).href!==url)throw Error('Source mismatch')
+  const next=doc[2].match(/\n\n\[Showing characters (\d+) to (\d+)\. Call web_fetch_exa with this URL and offset=(\d+) to read more\.\]\s*$/)
+  if(!next){
+   if(/\[Showing characters|\[truncated\]|call web_fetch_exa|access denied|verify you are human|enable javascript and cookies/i.test(doc[2]))throw Error('Incomplete text')
+   body+=doc[2]
+   if(body.trim().length<80)throw Error('No readable page')
+   return body
+  }
+  if(+next[1]!==offset||+next[3]<=offset||next[2]!==next[3])throw Error('Invalid continuation')
+  body+=doc[2].slice(0,next.index)
+  offset=Number(next[3])
+ }
+ throw Error('Page exceeds measurement limit')
+}
+async function measure(r,active){
+ if(!r)return r
+ if(!r.hits&&!r.url.startsWith('https://en.wikipedia.org/'))return {...r,basis:'Indexed text'}
+ r.total=0;r.basis='Unmeasured'
+ try{
+  const body=await fullText(r.url,active)
+  if(!body.includes(r.passage))throw Error('Passage not found verbatim')
+  r.total=countTokens(body)
+  r.full=body;r.basis='Full page'
+ }catch(e){r.reason=e.message}
+ return r
+}
+const qbox=$('#q'),pop=$('#suggest')
+let selected=-1
+function hideHints(){selected=-1;pop.hidden=true;qbox.setAttribute('aria-expanded','false');qbox.removeAttribute('aria-activedescendant')}
+function hints(){
+ hideHints()
+ const term=qbox.value.trim().toLowerCase()
+ const online=['Jharkhand University of Technology Ranchi','Python FastAPI documentation','How many planets are in the solar system?','What is the speed of light in vacuum?','What is the capital of Japan?','Who invented the World Wide Web?','How does a search engine work?']
+ const local=['Refund window','Maximum file size','Uploads per minute','Password reset links','Live chat']
+ const mode=$('#mode').selectedOptions[0].textContent
+ const candidates=[...logItems.filter(x=>x.mode===mode&&!x.failed).map(x=>x.q),...(['internet','web'].includes($('#mode').value)?online:local)]
+ const matches=[...new Set(candidates)].filter(s=>s.toLowerCase().includes(term)&&s.toLowerCase()!==term).slice(0,6)
+ pop.replaceChildren()
+ for(const [i,s] of matches.entries()){
+  const el=document.createElement('button');el.type='button';el.id='pick'+i;el.tabIndex=-1;el.setAttribute('role','option');el.textContent=s
+  el.onmousedown=e=>e.preventDefault()
+  el.onclick=()=>{qbox.value=s;hideHints();search()}
+  pop.append(el)
+ }
+ pop.hidden=!matches.length;qbox.setAttribute('aria-expanded',String(matches.length>0))
+}
+qbox.addEventListener('input',hints);qbox.addEventListener('focus',hints)
+qbox.addEventListener('blur',()=>setTimeout(hideHints,160))
+qbox.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){hideHints();return}
+ if(e.key==='Enter'&&!pop.hidden&&selected>=0){e.preventDefault();pop.children[selected].click();return}
+ if(!['ArrowDown','ArrowUp'].includes(e.key))return
+ e.preventDefault();if(pop.hidden)hints()
+ const n=pop.children.length;if(!n)return
+ selected=selected<0?(e.key==='ArrowUp'?n-1:0):(selected+(e.key==='ArrowUp'?-1:1)+n)%n
+ Array.from(pop.children).forEach((el,i)=>el.setAttribute('aria-selected',String(i===selected)))
+ qbox.setAttribute('aria-activedescendant',pop.children[selected].id);pop.children[selected].scrollIntoView({block:'nearest'})
+})
+
 let run=0
 async function search(record=true){
-const modeName=$("#mode").selectedOptions[0].textContent
+hideHints();const modeName=$("#mode").selectedOptions[0].textContent
 const submitted=$('#q').value.trim(),isWeb=$('#mode').value==='internet'
 let n=++run;$('#cards').style.display='none';put('#notice','Searching…')
 try{
@@ -214,24 +290,27 @@ if(method==='web'){
 let r=method==='internet'?webResult(query,await discover(query)):await api('/'+method+'?'+new URLSearchParams({query,url}))
 if(n!==run)return
 if(!r?.url){if(record)logSearch(query,modeName);return put('#notice','No matching passage. Try different keywords or another document.')}
+if(r.hits||r.url.startsWith('https://en.wikipedia.org/'))put('#notice','Reading the cited page and checking the passage…')
+r=await measure(r,()=>n===run)
+if(n!==run)return
 let data=r.data||await api('/open?'+new URLSearchParams({url:r.url,slice_id:r.slice_id}))
 if(n!==run)return
 $('#webList').replaceChildren()
  if(r.hits)listWeb(r)
- put('#baseline',r.hits?'Web excerpts + metadata':'Page text')
- put('#orig',r.hits?'View selected excerpt':'View original text')
+ put('#baseline',r.basis==='Full page'?'Full page text':r.hits?'Full page unavailable':'Indexed text')
+ put('#orig',r.full?'View full page text':r.hits?'View selected excerpt':'View original text')
  put('#notice',r.hits?'Exa · '+r.hits.length+' web results · Expand each source to review its excerpt.':r.similarity?'MiniLM similarity '+r.similarity.toFixed(2)+' · Check the passage for relevance.':r.url.startsWith('https://en.wikipedia.org/')?'Wikipedia introduction · choose other indexed articles from the menu.':'')
 $('#link').hidden=!/^https?:\/\//.test(r.url);if(!$('#link').hidden)$('#link').href=r.url
 $('#claim').value=r.passage;put('#verdict','')
 $('#claim').oninput=()=>put('#verdict','')
-$('#verify').onclick=async()=>{let claim=$('#claim').value;try{let check=r.hits?{matched:!!claim.trim()&&r.chosen.text.split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).some(t=>t.trim()===claim.trim())}:await api('/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:r.url,claim})});if(n===run&&claim===$('#claim').value)put('#verdict',check.matched?'Exact sentence found in this source.':'No exact match. Leave this claim out.')}catch(e){put('#verdict','Enter one complete sentence.')}}
+$('#verify').onclick=async()=>{let claim=$('#claim').value;try{let check=r.hits?{matched:!!claim.trim()&&r.chosen.text.replaceAll('<sup>', '\n<sup>').split(/\n+|(?<=[.!?])\s+(?=[A-Z0-9])/).some(t=>t.trim()===claim.trim())}:await api('/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:r.url,claim})});if(n===run&&claim===$('#claim').value)put('#verdict',check.matched?'Exact sentence found in this source.':'No exact match. Leave this claim out.')}catch(e){put('#verdict','Enter one complete sentence.')}}
 $('#cards').style.display='grid';put('#quote',data.passage);put('#title',r.title);put('#sec',r.section);put('#ref',r.url+' • '+r.slice_id);put('#json',JSON.stringify(data,null,2))
 if(record)logSearch(query,modeName,r)
-let gain=100*(1-r.count/r.total)
-put('#pct',gain.toFixed(1)+'%');put('#goal',gain>=70?'✓ 70% savings target met':'Below the 70% savings target')
-put('#total',r.total);put('#count',r.count);$('#bar').value=Math.min(1,r.count/r.total)
-put('#note',r.hits?'cl100k_base · '+r.hits.length+' retrieved excerpts, titles and URLs compared with one cited JSON passage. Excludes full pages, network and provider costs.':r.excerpt+' tokens in the passage alone. Savings compare the original text with the compact /open response using cl100k_base. Search and outline calls are excluded.')
-$('#doc').open=false;put('#full','');$('#doc').ontoggle=async()=>{if($('#doc').open){let text=r.hits?r.chosen.text:await(await fetch('/source?url='+encodeURIComponent(r.url))).text();if(n!==run)return;let i=text.indexOf(data.passage),m=document.createElement('mark');m.textContent=data.passage;$('#full').replaceChildren(text.slice(0,i),m,text.slice(i+data.passage.length));$('#full').scrollTop=m.offsetTop-$('#full').offsetTop-50}}
+let gain=!r.total?0:100*(1-r.count/r.total)
+put('#pct',r.total?gain.toFixed(1)+'%':'—');put('#goal',!r.total?'Unmeasured · no savings counted':gain>=70?'70% threshold met · check answer accuracy':'Below the 70% savings target')
+put('#total',r.total||'—');document.querySelectorAll('aside progress').forEach(el=>el.hidden=!r.total);put('#count',r.count);$('#bar').value=r.total?Math.min(1,r.count/r.total):0
+put('#note',!r.total?'Full page could not be verified. '+r.reason:r.full?'cl100k_base · Complete extracted text of the cited page versus its compact JSON passage. Verbatim match confirmed. Search and fetch costs excluded.':r.excerpt+' tokens in the passage alone. Savings compare the original text with the compact /open response using cl100k_base. Search and outline calls are excluded.')
+$('#doc').open=false;put('#full','');$('#doc').ontoggle=async()=>{if($('#doc').open){let text=r.full|| (r.hits?r.chosen.text:await(await fetch('/source?url='+encodeURIComponent(r.url))).text());if(n!==run)return;let i=text.indexOf(data.passage),m=document.createElement('mark');m.textContent=data.passage;$('#full').replaceChildren(text.slice(0,i),m,text.slice(i+data.passage.length));$('#full').scrollTop=m.offsetTop-$('#full').offsetTop-50}}
 put('#copy','Copy citation');$('#copy').onclick=async()=>{await navigator.clipboard.writeText(data.passage+' — '+r.title+', '+r.section+' ('+r.url+' #'+r.slice_id+')');put('#copy','Copied')}
 }catch(e){if(n!==run)return
  if(isWeb&&record)logSearch(submitted,modeName,{title:'No response · no savings counted',failed:true})

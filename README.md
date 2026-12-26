@@ -42,3 +42,10 @@ Select Live web · Exa in the browser and enter a query. Only a submitted web qu
 The app requests five results. Expand a title to read its excerpt or visit the source. The starred source supplied the top passage. Ranking uses query overlap, source position and passage length. The result may be incomplete or incorrect. Quote checking is limited to the selected excerpt.
 
 The web baseline counts compact JSON for the retrieved titles, URLs and excerpts (up to 18,000 characters per source). The output counts a single compact JSON citation with URL, section and passage using cl100k_base. Savings describe the agent context reduction if only that citation is passed on. They exclude provider work, discovery, HTTP overhead and full-page sizes. History stays in this browser. Failed searches do not contribute to savings.
+
+## Full-page measurements and suggestions
+This supersedes the excerpt-only calculation above. For a live search we now request the cited URL through Exa web_fetch_exa without a relevance query. We follow explicit continuations up to six calls, remove the provider envelope, and require the returned passage to appear verbatim. Only the cited page contributes to the baseline. The full page is the reader's extracted document, which can differ from rendered HTML, dynamic content or the latest site revision.
+
+Savings = 100 × (1 − compact cited JSON tokens / extracted page tokens), using cl100k_base. This measures agent context, excluding discovery, inspection, transport and provider costs. Missing, capped or mismatched text is unmeasured. Old records cannot be reliably recalculated because they lack original snapshots. Local samples use indexed text and are excluded from the full-page total.
+
+Suggestions filter local examples and same-mode recent searches as you type. Use arrows and Enter or select a suggestion. Typing alone sends no query. Use Clear history to remove local records. A verbatim match confirms provenance only. Human or benchmark review must establish answer correctness separately.
