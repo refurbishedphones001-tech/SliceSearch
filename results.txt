@@ -1,0 +1,8 @@
+How many uploads per minute? 158 30 81.0
+maximum file size 158 28 82.3
+webhooks retried 158 30 81.0
+refund window 120 29 75.8
+password reset links 120 29 75.8
+read requests 158 28 82.3
+archived files 158 28 82.3
+live chat 120 29 75.8
