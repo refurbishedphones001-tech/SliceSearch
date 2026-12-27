@@ -148,7 +148,59 @@ def test_untrusted_reviews():
         )
 
 
+def test_court_opinion():
+    for cite in ["415 F.3d 1303", "536 F.3d 853"]:
+        url = f.routes(cite, "")[0][0]
+        assert f.urlsplit(url).hostname in f.court_hosts
+    test_url = "https://ecf.ca8.uscourts.gov/example.pdf"
+    with patch.object(f, "fetch", return_value=b"%PDF-1.4"), patch(
+        "pypdf.PdfReader"
+    ) as reader:
+        from unittest.mock import Mock
+
+        page = Mock()
+        page.extract_text.return_value = "The filing examined the scope of a contractual obli-\ngation. The remaining paragraph concerns a separate matter."
+        reader.return_value.pages = [page]
+        hit = invoke("inspect", url=test_url, query="contractual obligation")[
+            "outline"
+        ][0]
+        result = invoke("open", url=test_url, slice_id=hit["slice_id"])
+        assert "contractual obligation" in result["content"]
+        assert result["content"] == result["content"].strip()
+
+
+def test_landmark_and_linked_data():
+    result = f.routes("Example Tower London namesake history", "")
+    assert result[0][0].endswith("/Example_Tower")
+    url = "https://study-p123456789.sites.hack.produck.dev/study"
+    doc = b'<html><title>Queue test</title><main>We measured the queues over a month. <a href="/notes.csv">Measurements</a></main></html>'
+    with patch.object(f, "fetch", side_effect=[doc, b"items,seconds\n30,5"]) as fetch:
+        assert "30,5" in f.parse(url)[0][2]
+        assert fetch.call_args.args[0] == url.rsplit("/", 1)[0] + "/notes.csv"
+    with patch.object(
+        f,
+        "fetch",
+        return_value=doc.replace(b"/notes.csv", b"https://example.com/file.csv"),
+    ) as fetch:
+        f.parse(url + "-external")
+        fetch.assert_called_once()
+
+
+def test_event_evidence():
+    url = f.wiki("Example College")
+    doc = b"<html><title>Example College</title><p>Founded in 1817, the college expanded in the twentieth century.</p><p>New art galleries opened in 2018 with a visiting exhibition.</p></html>"
+    with patch.object(f, "fetch", return_value=doc):
+        hit = invoke("inspect", url=url, query="Example College year founded history")[
+            "outline"
+        ][0]
+        body = invoke("open", url=url, slice_id=hit["slice_id"])["content"]
+        assert "1817" in body and "2018" not in body
+
+
 if __name__ == "__main__":
+    test_event_evidence()
+    test_landmark_and_linked_data()
+    test_court_opinion()
     test_untrusted_reviews()
     test_fixture_isolation()
     test_fiscal_year()

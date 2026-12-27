@@ -200,20 +200,22 @@ The local Python adapter in `flame.py` implements the find, inspect and open ope
 | Search result ranking and fixture support | 34 | 15 | 230 |
 | Publisher links and review filtering | 37 | 15 | 262 |
 | More complete source passages | 40 | 15 | 269 |
+| Court PDFs and short replies | 40 | 15 | 269 |
+| PDF spacing and landmark retrieval | 42 | 15 | 299 |
+| Event dates and role-specific searches | 45 | 15 | 380 |
 
-The latest run retained the previous 32 passes and solved eight additional tasks. Blockers 1, 3 and 7 scored 15/15, 2/2 and 8/8. The median token count rose from 217 to 269. Direct fetches for the AWS Lambda and Google Cloud Run documentation returned HTTP 403 during testing.
+The published build scored 45/55 with a median of 380 tokens. The previous baseline was 40/55 with a median of 269. The following table lists the remaining misses for the published build. Direct requests to AWS Lambda and Google Cloud Run documentation returned HTTP 403 during local checks.
 
 | Grader reason | Remaining Practice tasks |
 | --- | --- |
-| missing_fact | A2-13, A2-15, A5-07, B4-1, B6-1, B9-5, B9-6, H-FV-01, H-MH-02, H-MH-04, H-MH-07, H-MH-09 |
-| wrong_order | B9-1 |
+| missing_fact | A2-13, A2-15, A5-07, B4-1, B6-1, B9-5, B9-6, H-FV-01 |
 | wrong_source | A2-05, A2-08 |
 
 These are repeated Practice runs. We used Practice prompts and grader feedback to tune retrieval. The results do not estimate accuracy on unseen tasks. The median token count alone cannot establish a percentage reduction. No Final attempt was used.
 
 The adapter covers selected public sites, including SEC filings, standards registries and technical documentation. It ranks public search links within the same benchmark site group. For fixture forum reads it accepts an organizer-provided account only on the matching HTTPS login host. Private replies stay in memory and require matching account information to open. Authentication coverage is incomplete. Date filtering and source coverage remain incomplete.
 
-The updated parser follows links to annual report exhibits, matches fiscal years, preserves definition lists and isolates judicial opinions from commentary. For ACL proceedings it reads the front matter from up to 24 PDF pages with pypdf. Other PDFs are unsupported. Multi-hop retrieval uses entity links and structured records, with no guarantee that all required facts are present.
+The updated parser follows links to annual report exhibits, matches fiscal years, preserves definition lists and isolates judicial opinions from commentary. For ACL proceedings it reads the front matter from up to 24 PDF pages with pypdf. For selected appeals court opinions the adapter extracts up to 70 pages, preferring Poppler’s pdftotext when installed and falling back to pypdf. The Practice environment used Poppler. Other PDFs are unsupported. Short linked CSV results can supplement public benchmark studies when they share the study’s origin. Multi-hop retrieval uses entity links and structured records, with no guarantee that all required facts are present.
 
 ### Local checks
 
