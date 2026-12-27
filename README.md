@@ -37,7 +37,7 @@ The hosted demo uses in-browser keyword overlap and a separate tokenizer impleme
 Run python -m http.server 8080 --bind 127.0.0.1 --directory demo and open http://127.0.0.1:8080. GitHub Actions runs the eight retrieval tests and a JavaScript syntax check on pushes and pull requests.
 
 ## Live web search
-Select Live web · Exa in the browser and enter a query. Submitted web queries go to Exa. If discovery fails they also go to Wikipedia for backup. Public search has rate limits. Avoid sensitive queries. Wikipedia remains an independent option. The Python /web route still serves the Wikipedia integration. Browser web results are kept separate from the local SQLite index.
+Select Live web · Multi-source in the browser. Web queries are sent to Mwmbl and Exa. Wikipedia receives topic terms and candidate titles. Exa can receive candidate URLs for extraction. Public search has rate limits. Avoid sensitive queries. Wikipedia remains an independent option. The Python /web route still serves the Wikipedia integration. Browser web results are kept separate from the local SQLite index.
 
 The app requests five results. Expand a title to read its excerpt or visit the source. The starred source supplied the top passage. The browser compares up to three full texts, trying the remaining URLs if all three fail. Ranking considers query terms, agreement among results, expected answer form and nearby context. The result may be incomplete or incorrect. Quote checking uses the selected source text when available.
 
@@ -102,7 +102,7 @@ The active search stage and elapsed time appear while work is pending. Stop disc
 
 ## GitHub Pages retrieval evaluation — December 27, 2026
 
-The current GitHub Pages engine is v3. The site at https://refurbishedphones001-tech.github.io/SliceSearch-Demo/ searches for article candidates, checks direct topic matches, compares up to three reference extracts when general web sources are limited and scores candidate passages for question type, relevance and response size. A rate limit during discovery pauses further Exa discovery attempts in that tab for 60 seconds. Wikipedia receives fallback search terms. No external answer model is used. The budget is a ranking preference and cannot be guaranteed on arbitrary documents.
+The v3 GitHub Pages benchmark covered the previous release. The site at https://refurbishedphones001-tech.github.io/SliceSearch-Demo/ searches for article candidates, checks direct topic matches, compares up to three reference extracts when general web sources are limited and scores candidate passages for question type, relevance and response size. A rate limit during discovery pauses further Exa discovery attempts in that tab for 60 seconds. Wikipedia receives fallback search terms. No external answer model is used. The budget is a ranking preference and cannot be guaranteed on arbitrary documents.
 
 Two separate batches were submitted through the public GitHub Pages search form. The Chromium runner used two clean tabs with suggestions off, checked each tab's HTML against the local build byte for byte and waited for the answer animation to finish. A version query string avoided stale site caches. There was no alternate discovery service or local result injection. Each batch used 100 newly written practical English questions and expected answers prepared before the run. They were not sampled from customer traffic. Topics overlap across sets. There was no filtering by outcome.
 
@@ -133,3 +133,23 @@ For a fresh test use a CSV with a question column. Keep reference answers separa
 |---|---|---|
 | v2 | bbac803aab59ea0137e2a476e34918e88131e520 | ff2b119984abd00e4c196850545a4f2032258a0f332441153da5991a3b070455 |
 | v3 | 54d74bf7aceacf6f593f4530b9d96a853a6e81ca | 72bdcd0064e6e1d59204c303f311f6916c7ef7b7b9bba688fcf58d2cf4096c8b |
+
+## GitHub Pages v4
+
+[Try the deployed app](https://refurbishedphones001-tech.github.io/SliceSearch-Demo/). Mwmbl and Exa run concurrently. Mwmbl adds up to six HTTPS results. Wikipedia can supply article text for relevant search hits even when Exa throttles requests. General web extraction still depends on Exa. There is no guarantee of provider availability.
+
+Ranking uses question type, title relevance, introductory definitions and measurement units. Before returning a measured result the app checks that its passage occurs in the retrieved text. The related-terms notice looks for overlap in names or numbers and query terms on another host. This is a review aid and cannot confirm a fact. Read the cited passage. An excerpt alone has no measurable full-document savings.
+
+Run node check-ranking.cjs for the offline provider and ranking tests. Use pages_benchmark.py with a fresh CSV containing a question column to test the public site. The CSV expected answers are for scoring only. The site never receives them.
+
+### V4 live test
+
+SliceSearch-Pages-v4.csv records 100 new English questions and expected answers written for this run. They were checked for exact duplicates against prior CSVs. Four Chromium tabs submitted the questions through GitHub Pages with suggestions disabled. Both the served HTML and local demo had Git blob 9a6019e4966b60afe3814e586b0e3ff742552e3e. The scoring rules above apply. These are factual lookups rather than a representative sample of search traffic.
+
+* 73/100 cited passages supported the expected answer.
+* 99/100 met the 70% reduction threshold. Mean savings were 95.30% and minimum savings were 73.68% across 99 measured results.
+* 72/100 met both conditions.
+* Mwmbl returned HTTP 200 on 100 queries. This measures endpoint availability during this run. It does not establish result quality. Selected sources by route were {'Wikipedia fallback': 85, 'Mwmbl → Wikipedia': 7, 'Mwmbl': 1, 'Exa': 7}.
+
+Recounting applies to the outgoing URL and passage only. The denominator comes from the app's extracted text. Search, network and extraction costs are excluded. The test used different questions from v3, so differences cannot be attributed solely to provider changes.
+

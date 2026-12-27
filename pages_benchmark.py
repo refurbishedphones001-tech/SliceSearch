@@ -57,5 +57,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('questions',type=Path,help='CSV with question column. Sends queries to live providers.')
     parser.add_argument('--out',type=Path,default=ROOT/'benchmark-cache'/'pages-run')
-    parser.add_argument('--tabs',type=int,choices=[1,2],default=2)
+    parser.add_argument('--tabs',type=int,choices=[1,2,3,4],default=2)
     asyncio.run(run(parser.parse_args()))

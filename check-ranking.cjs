@@ -24,3 +24,25 @@ for(const path of ['index.html','demo/index.html']){
  assert.deepEqual(topicTerms('What is the official currency of Luminara?'),['currency','Luminara'])
  console.log(path,'OK')
 }
+
+// Exercise browser provider parsing without sending a query outside the test.
+async function testOpenSearch(){
+ const app=fs.readFileSync('demo/index.html','utf8')
+ let calls=0
+ const fetch=async(url,opts)=>{
+  assert.equal(new URL(url).searchParams.get('s'),'sun & moon')
+  assert.equal(opts.credentials,'omit')
+  calls++
+  if(calls===2)return {ok:false,status:429,headers:new Headers({'Retry-After':'90'})}
+  return {ok:true,json:async()=>['https://example.org/a','https://example.org/a','javascript:void(0)','http://example.org','https://u@example.org/'].map(url=>({url,title:[{value:'Sky'}],extract:[{value:'Solar '},{value:'system'}]}))}
+ }
+ const search=new Function('fetch','let nextOpen=0;'+app.slice(app.indexOf('async function openSearch'),app.indexOf('async function wikiCandidates'))+';return openSearch')(fetch)
+ const results=await search('sun & moon')
+ assert.equal(results.length,1)
+ assert.equal(results[0].text,'Solar system')
+ assert.deepEqual(await search('sun & moon'),[])
+ assert.deepEqual(await search('sun & moon'),[])
+ assert.equal(calls,2)
+ console.log('Mwmbl parser and backoff OK')
+}
+testOpenSearch().catch(e=>{console.error(e);process.exitCode=1})
