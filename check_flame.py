@@ -121,7 +121,15 @@ def test_fixture_isolation():
         page.content = (
             b"<article>This is a sufficiently long test-only forum reply.</article>"
         )
-        hit = invoke("inspect", url=peer, account=account)["outline"][0]
+        inspected = invoke("inspect", url=peer, account=account)
+        assert inspected["warnings"][0]["code"] == "login_required"
+        hit = inspected["outline"][0]
+        assert (
+            invoke("open", url=peer, account=account, slice_id=hit["slice_id"])[
+                "warnings"
+            ]
+            == inspected["warnings"]
+        )
         assert "error" in invoke("open", url=peer, slice_id=hit["slice_id"])
         assert (
             "reply"
@@ -148,9 +156,23 @@ def test_untrusted_reviews():
         )
 
 
+def test_opinion_paragraphs():
+    url = "https://www.law.cornell.edu/supremecourt/text/999/100"
+    doc = b'<html><p class="indent">The court stated its decision, including all limitations, in the attached order.</p><footer>Unrelated site text</footer></html>'
+    with patch.object(f, "fetch", return_value=doc):
+        item = invoke("inspect", url=url, query="attached order")["outline"][0]
+        content = invoke("open", url=url, slice_id=item["slice_id"])["content"]
+        assert (
+            "decision, including all limitations," in content
+            and "Unrelated" not in content
+        )
+
+
 def test_court_opinion():
     for cite in ["415 F.3d 1303", "536 F.3d 853"]:
-        url = f.routes(cite, "")[0][0]
+        links = f.routes(cite, "")
+        assert len(links) >= 2
+        url = links[1][0]
         assert f.urlsplit(url).hostname in f.court_hosts
     test_url = "https://ecf.ca8.uscourts.gov/example.pdf"
     with patch.object(f, "fetch", return_value=b"%PDF-1.4"), patch(
@@ -177,6 +199,10 @@ def test_landmark_and_linked_data():
     with patch.object(f, "fetch", side_effect=[doc, b"items,seconds\n30,5"]) as fetch:
         assert "30,5" in f.parse(url)[0][2]
         assert fetch.call_args.args[0] == url.rsplit("/", 1)[0] + "/notes.csv"
+    wrapped = b"<html><main><p>Name,delay</p><p>Example,51</p></main><footer>Other,999</footer></html>"
+    with patch.object(f, "fetch", side_effect=[doc, wrapped]):
+        evidence = f.parse(url + "-wrapped")[0][2]
+        assert "Name,delay\nExample,51" in evidence and "Other,999" not in evidence
     with patch.object(
         f,
         "fetch",
@@ -233,6 +259,7 @@ if __name__ == "__main__":
     test_compact_evidence()
     test_event_evidence()
     test_landmark_and_linked_data()
+    test_opinion_paragraphs()
     test_court_opinion()
     test_untrusted_reviews()
     test_fixture_isolation()

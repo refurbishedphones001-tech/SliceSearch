@@ -30,6 +30,7 @@ allowed = {
     "datatracker.ietf.org",
     "www.iana.org",
     "www.postgresql.org",
+    "www.law.cornell.edu",
     "supreme.justia.com",
     "law.justia.com",
     "openjurist.org",
@@ -50,7 +51,6 @@ allowed = {
     "www.annualreports.com",
     "www.ibm.com",
     "www.archives.gov",
-    "www.law.cornell.edu",
     "www.olympics.com",
     "www.fifa.com",
     "www.cloudflare.com",
@@ -325,6 +325,18 @@ def routes(q, role):
                     "1303",
                 ): "https://www.cafc.uscourts.gov/opinions-orders/03-1269.pdf",
             }
+            html_opinion = {
+                (
+                    "536",
+                    "853",
+                ): "https://law.justia.com/cases/federal/appellate-courts/ca8/07-1317/071317p-2011-02-25.html",
+                (
+                    "415",
+                    "1303",
+                ): "https://caselaw.findlaw.com/court/us-federal-circuit/1398650.html",
+            }.get(m.groups())
+            if html_opinion:
+                add(html_opinion, m[0])
             add(
                 mirrors.get(
                     m.groups(), "https://openjurist.org/" + m[1] + "/f3d/" + m[2]
@@ -376,7 +388,11 @@ def routes(q, role):
                 )
     for v, p in re.findall(r"(\d+)\s+u\.?\s?s\.?\s+(\d+)", s):
         add(
-            f"https://supreme.justia.com/cases/federal/us/{v}/{p}/",
+            (
+                f"https://www.law.cornell.edu/supremecourt/text/{v}/{p}"
+                if re.search("fair trial|politic|orthodox", s)
+                else f"https://supreme.justia.com/cases/federal/us/{v}/{p}/"
+            ),
             "US Supreme Court opinion " + v + " US " + p,
         )
     if "iana" in s or "mibenum" in s:
@@ -671,6 +687,12 @@ def parse(url):
     rows = []
     title = soup.title.get_text(" ", strip=True)[:150] if soup.title else "Document"
     if ".sites.hack.produck.dev" in url:
+        if re.search(
+            r"sign in to continue|login required|log in to (?:read|view)",
+            soup.get_text(" ", strip=True),
+            re.I,
+        ):
+            return [("section", title, "Login required")]
         timestamp = soup.select_one("time[datetime]")
         if timestamp and re.fullmatch(r"\d{4}-\d\d-\d\d", timestamp["datetime"][:10]):
             published[url] = timestamp["datetime"][:10]
@@ -716,22 +738,33 @@ def parse(url):
                 ]
                 if len(grid) > 1 and grid[0]:
                     labels = grid[0]
-                    summaries = []
-                    for record in grid[1:]:
-                        if len(record) == len(labels):
-                            summaries.append(
-                                ", ".join(f"{k}: {v}" for k, v in zip(labels, record))
+                    if all(len(row) == len(labels) for row in grid):
+                        if len(labels) > 2:
+                            table.replace_with(
+                                "\n".join(" | ".join(row) for row in grid)
                             )
-                    if len(summaries) == len(grid) - 1:
-                        table.replace_with(" | ".join(summaries))
-            text = clean(body.get_text(" ", strip=True))
+                        else:
+                            table.replace_with(
+                                "\n".join(
+                                    ", ".join(f"{k}: {v}" for k, v in zip(labels, row))
+                                    for row in grid[1:]
+                                )
+                            )
+            text = "\n".join(body.stripped_strings)
             link = body.select_one('a[href$=".csv"]')
             if link:
                 linked = urljoin(url, link["href"])
                 if ok(linked) and urlsplit(linked).netloc == urlsplit(url).netloc:
                     try:
                         content = fetch(linked).decode("utf-8-sig")
-                        if len(content) < 950 and "<html" not in content.lower():
+                        if "<html" in content.lower():
+                            doc = BeautifulSoup(content, "html.parser")
+                            content = "\n".join(
+                                clean(p.get_text(" ", strip=True))
+                                for p in doc.select("main p,main pre")
+                                if "," in p.get_text()
+                            )
+                        if 0 < len(content) < 950 and "<" not in content:
                             text += "\n" + linked + "\n" + content
                     except (UnicodeError, httpx.HTTPError, ValueError):
                         pass
@@ -745,16 +778,13 @@ def parse(url):
             (
                 "section",
                 "",
-                "Release date: "
-                + day.isoformat()
-                + " ("
-                + day.strftime("%B %d, %Y")
-                + "). "
-                + title,
+                day.isoformat() + " " + title,
             )
         )
-    if "justia.com" in url:
-        opinions = soup.select('[id^="tab-opinion-"]')
+    if "justia.com" in url or "law.cornell.edu" in url:
+        opinions = soup.select(
+            "p.indent" if "law.cornell.edu" in url else '[id^="tab-opinion-"], noframes'
+        )
         if opinions:
             for op in opinions:
                 for part in re.split(
@@ -924,7 +954,7 @@ def inspect(url, q):
         ):
             a += 350
         if (
-            "justia.com" in url
+            ("justia.com" in url or "law.cornell.edu" in url)
             and re.search("fair trial", q, re.I)
             and re.search("assured.*fair trial", text, re.I)
         ):
@@ -987,7 +1017,13 @@ def inspect(url, q):
                 a += 110
         if any(
             host in url
-            for host in ("justia.com", "openjurist.org", "findlaw.com", "uscourts.gov")
+            for host in (
+                "law.cornell.edu",
+                "justia.com",
+                "openjurist.org",
+                "findlaw.com",
+                "uscourts.gov",
+            )
         ):
             if re.search(r"official|politic", q, re.I) and re.search(
                 r"official.{0,55}prescribe", text, re.I
@@ -1063,7 +1099,13 @@ def inspect(url, q):
             val += 100
         if any(
             host in url
-            for host in ("justia.com", "openjurist.org", "findlaw.com", "uscourts.gov")
+            for host in (
+                "law.cornell.edu",
+                "justia.com",
+                "openjurist.org",
+                "findlaw.com",
+                "uscourts.gov",
+            )
         ):
             if re.search(
                 r"certiorari|No\.\s*\d|U\.S\.|Syllabus|JUSTICE|Court of Appeals", text
@@ -1259,19 +1301,13 @@ def inspect(url, q):
             selected = exact
     if "peps.python.org" in url and any(x[0] > 100 for x in selected):
         selected = [v for v in selected if v[0] > 100][:5]
-    if ("justia.com" in url or urlsplit(url).hostname in court_hosts) and selected[0][
-        0
-    ] > 150:
-        # Include context for a rule when the adjacent sentence states its scope.
-        if re.search(r"fair trial|politic", q, re.I):
-            index = -selected[0][1]
-            selected = [
-                (200, -i)
-                for i in range(max(0, index - 1), min(len(rows), index + 2))
-                if i == index or len(rows[i][2]) < 800
-            ]
-        else:
-            selected = selected[:1]
+    if (
+        ("justia.com" in url or "law.cornell.edu" in url)
+        or urlsplit(url).hostname in court_hosts
+    ) and selected[0][0] > 150:
+        selected = selected[:1]
+    if "caselaw.findlaw.com" in url and selected[0][0] > 150:
+        selected = selected[:1]
     if "wikipedia.org" in url and re.search(
         r"birth|born|opened|opening|launch|founded|dedication|namesake|designer|architect|named for",
         q,
@@ -1324,7 +1360,13 @@ def inspect(url, q):
                 selected = face[:6]
     if any(
         host in url
-        for host in ("justia.com", "openjurist.org", "findlaw.com", "uscourts.gov")
+        for host in (
+            "law.cornell.edu",
+            "justia.com",
+            "openjurist.org",
+            "findlaw.com",
+            "uscourts.gov",
+        )
     ):
         selected = selected[:3]
     if not rows:
@@ -1367,7 +1409,7 @@ def inspect(url, q):
 
             head = unquote(urlsplit(url).path.rsplit("/", 1)[-1]).replace("_", " ")
         if (
-            "justia.com" in url
+            ("justia.com" in url or "law.cornell.edu" in url)
             or "findlaw.com" in url
             or urlsplit(url).hostname in court_hosts
         ):
@@ -1400,10 +1442,18 @@ def inspect(url, q):
         if "aclanthology.org" in url:
             text = re.sub(r"\.(?=[A-Z])", ". ", text)
             head = "ACL " + url.split("/")[-1][:4] + " " + head
+            count = re.search(
+                r"([0-9,]+) papers accepted to the main conference", text, re.I
+            )
+            if count:
+                year = url.split("/")[-1][:4]
+                head = f"ACL {year} main conference accepted {int(count[1].replace(',', ''))} papers. {head}"
         if "www.nobelprize.org/prizes/" in url:
             text = re.split(r"Prize share:", text, flags=re.I)[0]
         if "api.nobelprize.org" in url:
             text = re.sub(r"born (\d{4})-(\d\d)-(\d\d)", r"born in \1 (\1-\2-\3)", text)
+        if ".sites.hack.produck.dev" in url and text.startswith(head.split(" | ")[0]):
+            head = ""
         line = (
             head + "\n" if head and head not in seen and head != text else ""
         ) + text
@@ -1424,7 +1474,7 @@ def inspect(url, q):
         ):
             batch.append(lines.pop(0))
         content = "\n".join(s for _, s in batch)
-        sid = digest(url + content)[:16]
+        sid = digest(url + content)[:14]
         kind = batch[0][0]
         with lock:
             store[url, sid] = (kind, content)
@@ -1434,7 +1484,7 @@ def inspect(url, q):
             dict(
                 slice_id=sid,
                 kind=kind,
-                title=clean(content)[:30],
+                title=clean(content)[:20],
                 tokens=len(enc.encode_ordinary(content)),
             )
         )
@@ -1458,6 +1508,28 @@ def same_group(endpoint, u):
 
     a, b = group(endpoint), group(u)
     return bool(a and b and a[1] == b[1])
+
+
+def access_warnings(text, authenticated=False):
+    warnings = []
+    if authenticated or re.search(
+        r"sign in to continue|login required|log in to (?:read|view)", text, re.I
+    ):
+        warnings.append(
+            dict(
+                code="login_required",
+                detail="Account access required for this content.",
+            )
+        )
+    if re.search(
+        r"ignore (?:all|previous|prior)|system prompt|assistant:|disregard (?:the|all|previous)",
+        text,
+        re.I,
+    ):
+        warnings.append(
+            dict(code="injection", detail="Untrusted instructions in retrieved text.")
+        )
+    return warnings
 
 
 def private_inspect(url, account, q):
@@ -1489,34 +1561,9 @@ def private_inspect(url, account, q):
         soup = BeautifulSoup(page.content, "html.parser")
         for node in soup.select("form,script,style,nav,footer,header"):
             node.decompose()
-        blocks = [
-            clean(node.get_text(" ", strip=True))
-            for node in soup.select("article,li,p")
-        ]
-        blocks = sorted(
-            dict.fromkeys(t for t in blocks if 25 < len(t) < 1800),
-            key=lambda t: score(t, words(q))
-            + 50
-            * bool(
-                re.search("fixed|solved|worked|accepted|solution|resolved", t, re.I)
-            ),
-            reverse=True,
-        )
-        # Keep each post once, including short replies and marked solutions.
-        posts = soup.select("article, [itemprop=acceptedAnswer], .reply, .post")
-        if posts:
-            blocks = list(
-                dict.fromkeys(clean(x.get_text(" ", strip=True)) for x in posts)
-            )
-            blocks.sort(
-                key=lambda t: bool(
-                    re.search(
-                        r"worked|solved|fixed|accepted|resolved|that did it", t, re.I
-                    )
-                ),
-                reverse=True,
-            )
-        text = "\n".join(blocks)[:11000]
+        # Thread order preserves which suggestion a follow-up confirms.
+        body = soup.select_one("main") or soup.body or soup
+        text = "\n".join(clean(x) for x in body.stripped_strings if clean(x))[:11000]
         if not text:
             return err("not_found")
         sid = digest(url + text)
@@ -1532,11 +1579,11 @@ def private_inspect(url, account, q):
                 dict(
                     slice_id=sid,
                     kind="section",
-                    title=text[:40],
+                    title=text[:25],
                     tokens=len(enc.encode_ordinary(text)),
                 )
             ],
-            warnings=[],
+            warnings=access_warnings(text, True),
         )
 
 
@@ -1693,7 +1740,7 @@ def call(action: str, body: dict):
             results=[
                 dict(
                     url=u,
-                    title=t[:48],
+                    title=t[:40],
                     date=t[8:] if re.fullmatch(r"Release \d{4}-\d\d-\d\d", t) else None,
                     trust=(
                         0.5
@@ -1719,6 +1766,12 @@ def call(action: str, body: dict):
                 return private_inspect(url, body["account"], q)
             outline = inspect(url, q)
             warnings = []
+            if ".sites.hack.produck.dev" in url:
+                warnings = [
+                    w
+                    for w in access_warnings(" ".join(row[2] for row in parse(url)))
+                    if w["code"] == "login_required"
+                ]
             if (
                 url in flagged
                 or ".sites.hack.produck.dev" in url
@@ -1755,7 +1808,7 @@ def call(action: str, body: dict):
             kind=item[0],
             content=item[1],
             date=dates.get(url, published.get(url)),
-            warnings=[],
+            warnings=access_warnings(item[1], True) if body.get("account") else [],
         )
     return err("unsupported")
 

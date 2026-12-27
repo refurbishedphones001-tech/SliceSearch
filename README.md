@@ -205,12 +205,15 @@ The local Python adapter in `flame.py` implements the find, inspect and open ope
 | Event dates and role-specific searches | 45 | 15 | 380 |
 | Shorter discovery replies and dated tables | 45 | 15 | 217 |
 | Compact outlines and contextual evidence | 45 | 15 | 196 |
+| Alternative legal sources and embedded CSV | 47 | 15 | 193 |
+| Structured tables and chronological threads | 49 | 15 | 181 |
+| Access warnings and conference totals | 50 | 15 | 187 |
 
-The published build scored 45/55 with all 15 Blocker #1 tasks solved. Across these last three runs the sum of grader-reported reply tokens for all 55 tasks went from 27,476 to 19,546 to 18,403. This is a 33.0% reduction overall and a 48.4% reduction in median reply tokens relative to the first 45/55 run. The same ten tasks remain unsolved. The following table lists the remaining misses for the published build. Direct requests to AWS Lambda and Google Cloud Run documentation returned HTTP 403 during local checks.
+The published adapter solved 50/55 tasks including 15/15 on Blocker #1. The previous 45/55 build used 18,403 reply tokens across all tasks, with a median of 196. The latest run used 18,085 reply tokens with a median of 187. These are grader-reported reply counts. The three AWS Lambda and three Google Cloud Run pages returned HTTP 403 in direct checks.
 
 | Grader reason | Remaining Practice tasks |
 | --- | --- |
-| missing_fact | A2-13, A2-15, A5-07, B4-1, B6-1, B9-5, B9-6, H-FV-01 |
+| missing_fact | A5-07, B9-5, B9-6 |
 | wrong_source | A2-05, A2-08 |
 
 These are repeated Practice runs. We used Practice prompts and grader feedback to tune retrieval. The results do not estimate accuracy on unseen tasks. The median token count alone cannot establish a percentage reduction. No Final attempt was used.
