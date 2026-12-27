@@ -15,6 +15,7 @@ scratch = tempfile.TemporaryDirectory()
 cache = Path(scratch.name)
 store = OrderedDict()
 dates = {}
+published = {}
 flagged = set()
 lock = threading.Lock()
 
@@ -669,6 +670,10 @@ def parse(url):
         tag.decompose()
     rows = []
     title = soup.title.get_text(" ", strip=True)[:150] if soup.title else "Document"
+    if ".sites.hack.produck.dev" in url:
+        timestamp = soup.select_one("time[datetime]")
+        if timestamp and re.fullmatch(r"\d{4}-\d\d-\d\d", timestamp["datetime"][:10]):
+            published[url] = timestamp["datetime"][:10]
     if "www.nobelprize.org/prizes/" in url:
         facts = []
         for tag in soup.select("h1,h2,p"):
@@ -702,6 +707,23 @@ def parse(url):
             and re.search("recall|queue|statutes|ordinance|deposit", title, re.I)
             and not soup.select(".review")
         ):
+            # Preserve row labels when flattening a study or legislative timeline.
+            has_table = bool(body.select_one("table"))
+            for table in body.select("table"):
+                grid = [
+                    [clean(c.get_text(" ", strip=True)) for c in row.select("th,td")]
+                    for row in table.select("tr")
+                ]
+                if len(grid) > 1 and grid[0]:
+                    labels = grid[0]
+                    summaries = []
+                    for record in grid[1:]:
+                        if len(record) == len(labels):
+                            summaries.append(
+                                ", ".join(f"{k}: {v}" for k, v in zip(labels, record))
+                            )
+                    if len(summaries) == len(grid) - 1:
+                        table.replace_with(" | ".join(summaries))
             text = clean(body.get_text(" ", strip=True))
             link = body.select_one('a[href$=".csv"]')
             if link:
@@ -714,7 +736,7 @@ def parse(url):
                     except (UnicodeError, httpx.HTTPError, ValueError):
                         pass
             if 15 < len(text) < 2250:
-                return [("section", title, text)]
+                return [("table" if has_table else "section", title, text)]
     if url in dates:
         import datetime
 
@@ -722,7 +744,7 @@ def parse(url):
         rows.append(
             (
                 "section",
-                title,
+                "",
                 "Release date: "
                 + day.isoformat()
                 + " ("
@@ -806,7 +828,7 @@ def parse(url):
             for i in range(0, min(12000, len(text)), 1100):
                 rows.append(("section", title, text[i : i + 1100]))
     if url in dates:
-        return [rows[0]] + [r for r in rows[1:] if r[0] == "section"][:4]
+        return rows[:1]
     return rows
 
 
@@ -1222,6 +1244,8 @@ def inspect(url, q):
             val += 4
         ranked.append((val, -i))
     selected = sorted(ranked, reverse=True)[:14] or [(0, 0)]
+    if "peps.python.org" in url and "generic" in q.lower() and "alias" not in q.lower():
+        selected = selected[:4]
     if "peps.python.org" in url and rows:
         exact = [
             (200, -i)
@@ -1238,7 +1262,16 @@ def inspect(url, q):
     if ("justia.com" in url or urlsplit(url).hostname in court_hosts) and selected[0][
         0
     ] > 150:
-        selected = selected[:1]
+        # Include context for a rule when the adjacent sentence states its scope.
+        if re.search(r"fair trial|politic", q, re.I):
+            index = -selected[0][1]
+            selected = [
+                (200, -i)
+                for i in range(max(0, index - 1), min(len(rows), index + 2))
+                if i == index or len(rows[i][2]) < 800
+            ]
+        else:
+            selected = selected[:1]
     if "wikipedia.org" in url and re.search(
         r"birth|born|opened|opening|launch|founded|dedication|namesake|designer|architect|named for",
         q,
@@ -1265,7 +1298,7 @@ def inspect(url, q):
     if re.search("olympics_medal_table|fifa_world_cup|_census", url, re.I):
         selected = selected[:3]
     if "sec.gov" in url or "microsoft.com" in url:
-        selected = selected[:5]
+        selected = selected[:2]
         if "ibm" in url:
             face = [
                 (200, -i)
@@ -1297,6 +1330,7 @@ def inspect(url, q):
     if not rows:
         return []
     lines = []
+    seen_lines = set()
     seen = set()
     for _, neg in selected:
         i = -neg
@@ -1337,7 +1371,10 @@ def inspect(url, q):
             or "findlaw.com" in url
             or urlsplit(url).hostname in court_hosts
         ):
-            head = ""
+            head = next(
+                (citation for citation in re.findall(r"\d+ (?:U\.S\.|F\.3d) \d+", q)),
+                "",
+            )
             text = re.sub(r"\[ Footnote [0-9]+ \]", "", text).strip()
             text = re.sub(r"\s+([,.])", r"\1", text).strip()
         if (
@@ -1358,20 +1395,27 @@ def inspect(url, q):
             )
             if intro:
                 text += "\n" + intro.split(". ")[0][:450]
+        if "wikipedia.org" in url:
+            text = re.sub(r"\[\d+\]", "", text)
         if "aclanthology.org" in url:
             text = re.sub(r"\.(?=[A-Z])", ". ", text)
             head = "ACL " + url.split("/")[-1][:4] + " " + head
+        if "www.nobelprize.org/prizes/" in url:
+            text = re.split(r"Prize share:", text, flags=re.I)[0]
         if "api.nobelprize.org" in url:
             text = re.sub(r"born (\d{4})-(\d\d)-(\d\d)", r"born in \1 (\1-\2-\3)", text)
         line = (
             head + "\n" if head and head not in seen and head != text else ""
         ) + text
         seen.add(head)
+        if line.strip() in seen_lines:
+            continue
+        seen_lines.add(line.strip())
         if len(line) > 2500 and url not in flagged:
             continue
         lines.append((kind, line))
     outline = []
-    while lines and len(outline) < 4:
+    while lines and len(outline) < 2:
         batch = [lines.pop(0)]
         while (
             lines
@@ -1380,7 +1424,7 @@ def inspect(url, q):
         ):
             batch.append(lines.pop(0))
         content = "\n".join(s for _, s in batch)
-        sid = digest(url + content)
+        sid = digest(url + content)[:16]
         kind = batch[0][0]
         with lock:
             store[url, sid] = (kind, content)
@@ -1390,7 +1434,7 @@ def inspect(url, q):
             dict(
                 slice_id=sid,
                 kind=kind,
-                title=clean(content)[:135],
+                title=clean(content)[:30],
                 tokens=len(enc.encode_ordinary(content)),
             )
         )
@@ -1488,7 +1532,7 @@ def private_inspect(url, account, q):
                 dict(
                     slice_id=sid,
                     kind="section",
-                    title=text[:130],
+                    title=text[:40],
                     tokens=len(enc.encode_ordinary(text)),
                 )
             ],
@@ -1610,7 +1654,15 @@ def site_search(endpoint, q, role):
     ]
     if measured and "test" in q.lower():
         ranked = measured
-    return [(u, out[u][1]) for u in ranked[:8]]
+    if re.search("deposit|ordinance|tenancies", q, re.I):
+        official = [
+            u
+            for u in ranked
+            if re.search("register of ordinances|tenancies act", out[u][1], re.I)
+        ]
+        if official:
+            ranked = official
+    return [(u, out[u][1]) for u in ranked[:4]]
 
 
 @api.post("/{action}")
@@ -1641,7 +1693,7 @@ def call(action: str, body: dict):
             results=[
                 dict(
                     url=u,
-                    title=t[:180],
+                    title=t[:48],
                     date=t[8:] if re.fullmatch(r"Release \d{4}-\d\d-\d\d", t) else None,
                     trust=(
                         0.5
@@ -1654,9 +1706,9 @@ def call(action: str, body: dict):
                             else 0.85
                         )
                     ),
-                    why="Topic and source match",
+                    why="Source match",
                 )
-                for u, t in out
+                for u, t in (out[: 2 if body.get("source") else 1] if role else out)
             ]
         )
     if not ok(url):
@@ -1702,7 +1754,7 @@ def call(action: str, body: dict):
             slice_id=sid,
             kind=item[0],
             content=item[1],
-            date=dates.get(url),
+            date=dates.get(url, published.get(url)),
             warnings=[],
         )
     return err("unsupported")

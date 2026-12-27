@@ -203,8 +203,10 @@ The local Python adapter in `flame.py` implements the find, inspect and open ope
 | Court PDFs and short replies | 40 | 15 | 269 |
 | PDF spacing and landmark retrieval | 42 | 15 | 299 |
 | Event dates and role-specific searches | 45 | 15 | 380 |
+| Shorter discovery replies and dated tables | 45 | 15 | 217 |
+| Compact outlines and contextual evidence | 45 | 15 | 196 |
 
-The published build scored 45/55 with a median of 380 tokens. The previous baseline was 40/55 with a median of 269. The following table lists the remaining misses for the published build. Direct requests to AWS Lambda and Google Cloud Run documentation returned HTTP 403 during local checks.
+The published build scored 45/55 with all 15 Blocker #1 tasks solved. Across these last three runs the sum of grader-reported reply tokens for all 55 tasks went from 27,476 to 19,546 to 18,403. This is a 33.0% reduction overall and a 48.4% reduction in median reply tokens relative to the first 45/55 run. The same ten tasks remain unsolved. The following table lists the remaining misses for the published build. Direct requests to AWS Lambda and Google Cloud Run documentation returned HTTP 403 during local checks.
 
 | Grader reason | Remaining Practice tasks |
 | --- | --- |

@@ -197,7 +197,40 @@ def test_event_evidence():
         assert "1817" in body and "2018" not in body
 
 
+def test_compact_evidence():
+    url = "https://study-p123456789.sites.hack.produck.dev/results"
+    body = b'<html><title>Queue performance</title><main><time datetime="2025-12-13">13 December</time><table><tr><th>Name</th><th>Time</th></tr><tr><td>Test</td><td>42 ms</td></tr></table></main></html>'
+    with patch.object(f, "fetch", return_value=body):
+        item = invoke("inspect", url=url, query="queue performance")["outline"][0]
+        result = invoke("open", url=url, slice_id=item["slice_id"])
+        assert "Time: 42 ms" in result["content"] and result["date"] == "2025-12-13"
+        assert item["kind"] == "table"
+        assert len(item["title"]) <= 30
+        assert item["tokens"] == len(f.enc.encode_ordinary(result["content"]))
+    url = "https://go.dev/blog/example"
+    f.dates[url] = "2025-01-01"
+    with patch.object(
+        f,
+        "fetch",
+        return_value=b"<html><title>Release 3.0</title><p>Unrelated notes about old versions of the release</p></html>",
+    ):
+        item = invoke("inspect", url=url, query="release")["outline"][0]
+        result = invoke("open", url=url, slice_id=item["slice_id"])
+        assert "3.0" in result["content"] and "Unrelated" not in result["content"]
+
+
+def test_role_budget():
+    pages = [("https://go.dev/blog/" + str(i), "Example " * 12) for i in range(3)]
+    with patch.object(f, "routes", return_value=pages):
+        results = invoke("find", query="limits", role="engineering")["results"]
+        assert len(results) == 1 and results[0]["url"] == pages[0][0]
+        assert len(results[0]["title"]) <= 48
+        assert len(invoke("find", query="limits")["results"]) == 3
+
+
 if __name__ == "__main__":
+    test_role_budget()
+    test_compact_evidence()
     test_event_evidence()
     test_landmark_and_linked_data()
     test_court_opinion()
