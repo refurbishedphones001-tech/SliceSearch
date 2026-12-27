@@ -99,3 +99,37 @@ Attach files opens the native picker. Drag files onto the page or paste an image
 Images, audio and videos up to 100 MB each use browser-native previews when supported. Add descriptions, transcripts or subtitle files to search media. No automatic OCR, video analysis or speech recognition. Attachments are local to this tab and are not saved to search history. Remove all or reload to clear them. Switching back to a web mode sends typed queries to the selected web services.
 
 The active search stage and elapsed time appear while work is pending. Stop discards the result, though requests already sent may finish. Show full answer skips the word reveal. Reduced motion skips animations. The passage is retrieved before animation starts.
+
+## GitHub Pages retrieval evaluation — December 27, 2026
+
+The current GitHub Pages engine is v3. The site at https://refurbishedphones001-tech.github.io/SliceSearch-Demo/ searches for article candidates, checks direct topic matches, compares up to three reference extracts when general web sources are limited and scores candidate passages for question type, relevance and response size. A rate limit during discovery pauses further Exa discovery attempts in that tab for 60 seconds. Wikipedia receives fallback search terms. No external answer model is used. The budget is a ranking preference and cannot be guaranteed on arbitrary documents.
+
+Two separate batches were submitted through the public GitHub Pages search form. The Chromium runner used two clean tabs with suggestions off, checked each tab's HTML against the local build byte for byte and waited for the answer animation to finish. A version query string avoided stale site caches. There was no alternate discovery service or local result injection. Each batch used 100 newly written practical English questions and expected answers prepared before the run. They were not sampled from customer traffic. Topics overlap across sets. There was no filtering by outcome.
+
+| Build and CSV | Exa selected | Wikipedia selected | Supported | ≥70% saved | Both | Mean reduction |
+|---|---:|---:|---:|---:|---:|---:|
+| SliceSearch-Pages-v2.csv | 51 | 49 | 70 | 99 | 69 | 89.46% |
+| SliceSearch-Pages-v3.csv | 0 | 100 | 64 | 100 | 64 | 95.39% |
+
+V2 selected 49 supported Exa answers and 21 supported fallback answers. V3 was revised after reviewing v2. All v3 selections used live Wikipedia because discovery remained rate limited and the browser backed off between attempts. These are different test sets with different provider mixes. A direct comparison cannot isolate the impact of code changes. Neither run demonstrated 90% accuracy. All 5 v3 sources below 500 tokens met the savings threshold, with 2 supporting the expected answer. The smallest v3 input was 190 tokens. Minimum v3 savings were 73.68%.
+
+A single AI reviewer judged whether the displayed evidence and its citation support the expected answer. Equivalent forms and straightforward inferences count. Incidental mentions, wrong subjects and missing answers fail. Review notes explain misses. This is a retrieval test, not an independent factual audit. The domain of all final-run sources was Wikipedia. Do not extrapolate to the full web.
+
+For savings, we used 100 × (1 − tokens in compact JSON [URL, passage] / provider-supplied document tokens). Browser cl100k_base counts for the returned payload matched independent Python tiktoken counts in all 200 rows. Source counts are the app's reported extracted text, not independently verified copies of rendered pages. Search costs, provider calls and ranking are excluded. The http_429s column counts rate-limited HTTP responses observed by that tab during each search. A zero does not mean Exa was available during backoff.
+
+### Reproduce the checks
+
+Run from the project directory with dependencies installed. The online test sends your CSV questions to live providers. Use a new output folder per run. Live results can change. The browser harness is a portable adaptation of the test runner and verifies the current demo. Reusing the CSV is a replay, not another unseen test.
+
+    node check-ranking.cjs
+    python -m pip install playwright
+    python -m playwright install chromium
+    python pages_benchmark.py SliceSearch-Pages-v3.csv --out benchmark-cache/run3
+    python audit_pages.py benchmark-cache/run3 > token-audit.csv
+
+For a fresh test use a CSV with a question column. Keep reference answers separate from the app and review the saved JSON passages individually. Raw test output stays local. The published CSV includes URLs and hashes for inspection without copying web pages.
+
+| Version | Published index.html Git blob | SHA256 of question and key lines (question, vertical bar, key, LF) |
+|---|---|---|
+| v2 | bbac803aab59ea0137e2a476e34918e88131e520 | ff2b119984abd00e4c196850545a4f2032258a0f332441153da5991a3b070455 |
+| v3 | 54d74bf7aceacf6f593f4530b9d96a853a6e81ca | 72bdcd0064e6e1d59204c303f311f6916c7ef7b7b9bba688fcf58d2cf4096c8b |
