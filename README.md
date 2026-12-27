@@ -37,7 +37,7 @@ The hosted demo uses in-browser keyword overlap and a separate tokenizer impleme
 Run python -m http.server 8080 --bind 127.0.0.1 --directory demo and open http://127.0.0.1:8080. GitHub Actions runs the eight retrieval tests and a JavaScript syntax check on pushes and pull requests.
 
 ## Live web search
-Select Live web · Multi-source in the browser. Web queries are sent to Mwmbl and Exa. Wikipedia receives topic terms and candidate titles. Exa can receive candidate URLs for extraction. Public search has rate limits. Avoid sensitive queries. Wikipedia remains an independent option. The Python /web route still serves the Wikipedia integration. Browser web results are kept separate from the local SQLite index.
+Select Live web · Semantic in the browser. Web queries go to the SliceSearch backend and Exa. The backend uses Wikimedia search and full article extracts, Mwmbl for general web results, and Stack Exchange for programming queries. Exa can receive candidate URLs for extraction. Public search has rate limits. Avoid sensitive queries. Wikipedia remains an independent option. The Python /web route still serves the Wikipedia integration. Browser web results are kept separate from the local SQLite index.
 
 The app requests five results. Expand a title to read its excerpt or visit the source. The starred source supplied the top passage. The browser compares up to three full texts, trying the remaining URLs if all three fail. Ranking considers query terms, agreement among results, expected answer form and nearby context. The result may be incomplete or incorrect. Quote checking uses the selected source text when available.
 
@@ -153,3 +153,32 @@ SliceSearch-Pages-v4.csv records 100 new English questions and expected answers 
 
 Recounting applies to the outgoing URL and passage only. The denominator comes from the app's extracted text. Search, network and extraction costs are excluded. The test used different questions from v3, so differences cannot be attributed solely to provider changes.
 
+## V5 retrieval and evaluation
+
+The deployed [GitHub Pages app](https://refurbishedphones001-tech.github.io/SliceSearch-Demo/) calls the public SliceSearch Worker at /v5/search. Its standalone adapter is in search-backend.mjs. The hosted version shares the existing suggestion service. Only fixed provider destinations are supported. The gateway sends no account credentials. Avoid personal information in search terms. The endpoint sends web queries to Mwmbl, Wikipedia and, for programming topics, Stack Exchange. Exa discovery and page extraction run from the browser. When the gateway fails, direct browser requests can supply fallback results.
+
+Each candidate needs a passage with a source. Up to 48 high-scoring candidates enter local latent semantic analysis. The browser normalizes terms and concept aliases, computes a TF-IDF Gram matrix, estimates the leading eight singular directions by power iteration and blends projected cosine similarity with lexical similarity and relation scores. This small query-specific model does not require an external language model. The final selection prefers passages within budget. A verbatim check can establish provenance but cannot establish factual correctness.
+
+An accepted Stack Overflow answer uses the returned answer text as its denominator. It is not the entire discussion. Wikimedia uses article extracts. Exa uses page reader text. Search and extraction costs are outside the reported reduction. The denominator is supplied by the app. Only the serialized citation and passage are independently tokenized during the audit.
+
+Offline checks
+
+    node check-backend.mjs
+    node check-ranking.cjs
+    python check.py
+
+Direct browser test with the recorded questions
+
+    python pages_benchmark.py SliceSearch-Pages-v5.csv --tabs 4 --out benchmark-cache/run5
+    python audit_pages.py benchmark-cache/run5
+
+### V5 live benchmark
+
+The 100 English questions and keys were written for this evaluation, checked against earlier CSVs for exact duplicates, and frozen before the run. These are factual lookups, not sampled user traffic. Four Chromium tabs submitted only the questions through GitHub Pages with suggestions disabled. The demo HTML matched Git blob a785630fc5c3613ef075fde42251529c595bc292. The key file SHA-256 was ebc0d88cb37f6b77125957a8f7d34575df73dd783d87abcccdbf398a53950018. A single AI reviewer compared the top cited passage and title to each key, accepting equivalent language and straightforward inferences. The CSV records reasons for misses. Questions differ across versions.
+
+* 76/100 supported the keyed answer.
+* 100/100 met the reduction threshold, with mean 95.77% and minimum 70.08% among 100 measured results.
+* 76/100 met both criteria.
+* The app reported an API response with candidates in 99 cases and reranked measured passages in 100 cases. A backend response can contain only snippets. The selected source may come from direct fallback.
+* 100 citations pointed to Wikipedia. This limits generalization to open web searches.
+* Median time to display was 4.29 seconds. Browser HTTP counts exclude server-side requests.

@@ -46,3 +46,16 @@ async function testOpenSearch(){
  console.log('Mwmbl parser and backoff OK')
 }
 testOpenSearch().catch(e=>{console.error(e);process.exitCode=1})
+
+for(const path of ['index.html','demo/index.html']){
+ const app=fs.readFileSync(path,'utf8')
+ const rank=new Function(app.slice(app.indexOf('function latentScores'),app.indexOf('function oneExcerpt'))+';return latentScores')()
+ const rows=['A playwright authored the drama.','The castle was built in the north.','A storm hit the coast.','', 'A pianist composed a concerto.']
+ const scores=rank('Who wrote the drama?',rows)
+ assert.ok(scores.every(Number.isFinite))
+ assert.equal(scores.indexOf(Math.max(...scores)),0)
+ assert.deepEqual(rank('Who wrote the drama?',rows),scores)
+ assert.deepEqual(rank('unknown',[]),[])
+ assert.ok(rank('Who created it?',['invented','sunrise'])[0]>rank('Who created it?',['invented','sunrise'])[1])
+ console.log(path,'semantic ranking passed')
+}
