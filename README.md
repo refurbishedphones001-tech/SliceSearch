@@ -182,3 +182,13 @@ The 100 English questions and keys were written for this evaluation, checked aga
 * The app reported an API response with candidates in 99 cases and reranked measured passages in 100 cases. A backend response can contain only snippets. The selected source may come from direct fallback.
 * 100 citations pointed to Wikipedia. This limits generalization to open web searches.
 * Median time to display was 4.29 seconds. Browser HTTP counts exclude server-side requests.
+
+## TryProduck · Hack the Flame 2.0 · Team Eclipse.exe
+
+The local Flame adapter in flame.py accepts agent-search/1 POST requests and keeps a temporary SQLite index of public text. It uses the SliceSearch search gateway with a Wikipedia fallback and local BM25 ranking. It does not implement authenticated sources, benchmark-specific site searches, or freshness constraints. The web UI and its separate 100-question evaluation use a different ranking path.
+
+Install requirements.txt, use Bash and Node 22 or later, and download run-benchmark.sh from the [official guide](https://hack.produck.dev/flame/benchmark). From this directory run
+
+    MODE=check ENGINE_CMD="python3 flame.py" QUERY="Voice over Internet Protocol" bash run-benchmark.sh
+
+The organizer's local script returned `Engine smoke check passed.` for this query. This verifies a find, inspect and open round trip. It provides no accuracy or leaderboard score. Neither a Practice nor a Final submission was made for this check.
