@@ -195,10 +195,16 @@ The local Python adapter in `flame.py` implements the find, inspect and open ope
 | First retrieval revision with failed network access | 0 | 0 | — |
 | Corrected HTTPS proxy and source routing | 11 | 6 | 524 |
 | Revised passage and table selection | 26 | 13 | 279 |
+| Report exhibits, definitions and opinion extraction | 29 | 13 | 248 |
+| Fiscal-year matching, retries and expanded sources | 32 | 15 | 217 |
+
+The latest run solved all 15 Blocker 1 tasks and all 8 Blocker 7 tasks. Of the 23 misses, the grader reported 20 missing facts, 2 incorrect sources and 1 ordering error. All nine multi-hop tasks and all four role-based tasks remain open.
 
 These are repeated Practice runs. We used Practice prompts and grader feedback to tune retrieval. The results do not estimate accuracy on unseen tasks. The median token count alone cannot establish a percentage reduction. No Final attempt was used.
 
-The adapter covers selected public sites, including SEC filings, standards registries and technical documentation. It cannot search authenticated accounts or custom source endpoints. Date filtering and source coverage remain incomplete.
+The adapter covers selected public sites, including SEC filings, standards registries and technical documentation. It can rank same-origin links from public search endpoints on the organizer's test sites. Authenticated accounts remain unsupported. Date filtering and source coverage remain incomplete.
+
+The updated parser follows links to annual report exhibits, matches fiscal years, preserves definition lists and isolates judicial opinions from commentary. For ACL proceedings it reads the front matter from up to 24 PDF pages with pypdf. Other PDFs are unsupported. Multi-hop retrieval uses entity links and structured records, with no guarantee that all required facts are present.
 
 ### Local checks
 
