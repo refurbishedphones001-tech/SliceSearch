@@ -185,10 +185,25 @@ The 100 English questions and keys were written for this evaluation, checked aga
 
 ## TryProduck · Hack the Flame 2.0 · Team Eclipse.exe
 
-The local Flame adapter in flame.py accepts agent-search/1 POST requests and keeps a temporary SQLite index of public text. It uses the SliceSearch search gateway with a Wikipedia fallback and local BM25 ranking. It does not implement authenticated sources, benchmark-specific site searches, or freshness constraints. The web UI and its separate 100-question evaluation use a different ranking path.
+The local Python adapter in `flame.py` implements the find, inspect and open operations of agent-search/1. It selects public sources by topic and role, retrieves documents over HTTPS, and ranks passages and table rows against the query. Open returns the selected evidence with its slice ID. The GitHub Pages app uses a separate browser engine.
 
-Install requirements.txt, use Bash and Node 22 or later, and download run-benchmark.sh from the [official guide](https://hack.produck.dev/flame/benchmark). From this directory run
+### Official Practice results
+
+| Build | Solved out of 55 | Blocker 1 out of 15 | Median tokens reported by Flame |
+| --- | ---: | ---: | ---: |
+| Original | 0 | 0 | — |
+| First retrieval revision with failed network access | 0 | 0 | — |
+| Corrected HTTPS proxy and source routing | 11 | 6 | 524 |
+| Revised passage and table selection | 26 | 13 | 279 |
+
+These are repeated Practice runs. We used Practice prompts and grader feedback to tune retrieval. The results do not estimate accuracy on unseen tasks. The median token count alone cannot establish a percentage reduction. No Final attempt was used.
+
+The adapter covers selected public sites, including SEC filings, standards registries and technical documentation. It cannot search authenticated accounts or custom source endpoints. Date filtering and source coverage remain incomplete.
+
+### Local checks
+
+Install the Python dependencies from requirements.txt. Run `python3 check_flame.py` for offline checks. For a live smoke check, install Node 22 or later and download run-benchmark.sh from the [official guide](https://hack.produck.dev/flame/benchmark/). In Bash run
 
     MODE=check ENGINE_CMD="python3 flame.py" QUERY="Voice over Internet Protocol" bash run-benchmark.sh
 
-The organizer's local script returned `Engine smoke check passed.` for this query. This verifies a find, inspect and open round trip. It provides no accuracy or leaderboard score. Neither a Practice nor a Final submission was made for this check.
+This checks the retrieval round trip without submitting a scored run.
